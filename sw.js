@@ -1,6 +1,6 @@
 /* Entrenamiento normativo · funciona sin conexión. Primero pide a la red (así llegan las versiones nuevas) y, si no hay
    conexión, usa lo guardado. Al instalarse guarda todo lo que la app necesita. */
-const CACHE = 'entrenamiento-normativo-v2';
+const CACHE = 'entrenamiento-normativo-v3';
 const ARCHIVOS = ['./', 'index.html', 'banco.json', 'retratos.json', 'manifest.webmanifest',
   'fuentes/terminal.woff2', 'fuentes/plex.woff2', 'fuentes/plex-600.woff2',
   'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/apple-touch-icon.png', 'iconos/icono-recortable-512.png'];

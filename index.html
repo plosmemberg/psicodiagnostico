@@ -58,6 +58,19 @@ main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl)
 .franjas i:nth-child(1){background:var(--u1)}.franjas i:nth-child(2){background:var(--u2)}.franjas i:nth-child(3){background:var(--u3)}.franjas i:nth-child(4){background:var(--u4)}
 /* la cabecera: el logo de la terminal y el avance */
 .tope{display:flex;flex-direction:column;gap:7px}
+.tope-fila{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.opc{display:flex;align-items:center;gap:8px;background:none;border:1.5px solid var(--linea);border-radius:8px;color:var(--fosforo);font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:9px 11px;cursor:pointer;flex:none}
+.opc:hover,.opc:focus-visible{border-color:var(--linea-2)}
+.hamb{display:grid;gap:3px}
+@media (max-width:520px){.opc{padding:10px}.opc-t{display:none}}.hamb i{display:block;width:14px;height:2px;background:currentColor;border-radius:1px}
+.sigue{margin:6px 2px -4px;color:var(--lima)}
+.recorrido-t{margin-top:14px;color:var(--fosforo-2)}
+.volver-sigue{background:none;border:0;padding:0;color:var(--fosforo-2);font:600 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-align:left}
+.pasos{list-style:none;margin:4px 0 2px;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.pasos li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--linea);border-radius:20px;padding:5px 12px 5px 6px;font-size:13px;color:var(--fosforo-2)}
+.pasos li .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:600}
+.pasos li.aca{color:var(--lima);border-color:var(--u)}
+.pasos li.hecho{color:var(--u)}
 .logo{display:flex;align-items:flex-end;gap:12px}
 .logo h1{font-size:clamp(30px,9.6vw,64px)}
 .logo .franjas{width:36px;margin-bottom:8px}
@@ -648,21 +661,26 @@ function retrato(k, nueva) {
 /* ── la cabecera y el pie ── */
 function tope() {
   return h('header', { cls: 'tope' },
-    h('div', { cls: 'logo' }, h('h1', {}, 'Entrenamiento', h('br'), 'normativo'), franjas()),
-    h('div', { cls: 'caps tenue', text: 'Dirección de Homologación · terminal DH-77' }),
+    h('div', { cls: 'tope-fila' }, h('div', { cls: 'logo' }, h('h1', {}, 'Entrenamiento', h('br'), 'normativo'), franjas()),
+      h('button', { cls: 'opc', type: 'button', id: 'opciones', 'aria-label': 'Opciones', on: opciones }, h('span', { cls: 'hamb', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { cls: 'opc-t', text: 'Opciones' }))),
     h('div', { cls: 'avance', role: 'img', 'aria-label': instaladas() + ' de ' + B.temas.length + ' rutinas instaladas' }, h('span', { text: 'rutinas' }),
       h('span', { cls: 'celdas' }, B.temas.map(t => h('i', { class: S.rut[t.id] ? 'on' : '', style: '--u:var(--u' + t.u + ')' }))), h('b', { text: dos(instaladas()) + '/' + B.temas.length })),
     h('div', { cls: 'avance' }, 'rango ', h('b', { text: rango() }), ' · fichas ', h('b', { text: dos(fichas()) })));
 }
-function pie() {
+function opciones() {
+  pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', id: 'volver', on: () => mapa(), text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
+    h('div', { cls: 'r-tit' }, h('h2', {}, 'Opciones'), franjas('display:grid;width:110px')), pie(opciones));
+}
+function pie(rehacer) {
+  rehacer = rehacer || mapa;
   const fila = (n, v) => h('div', { cls: 'f' }, h('span', { text: n }), h('b', { text: v }));
   return h('footer', { cls: 'pie' },
     h('nav', { cls: 'menu', 'aria-label': 'Más' },
       h('button', { cls: 'item', type: 'button', id: 'archivo', on: archivo }, icon('ficha'), h('span', {}, h('b', { text: 'Archivo' }), h('small', { text: 'fichas procesadas en esta terminal' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'consola', on: vistaConsola }, icon('dial'), h('span', {}, h('b', { text: 'Consola' }), h('small', { text: 'aparatos instalados y sus teclas' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'bienvenida', on: () => prologo(0) }, icon('puerta'), h('span', {}, h('b', { text: 'Bienvenida' }), h('small', { text: 'la presentación y MENTOR 4.2' })), h('span', { cls: 'ir', text: '›' })),
-      h('button', { cls: 'item', type: 'button', id: 'sonido', 'aria-pressed': S.mudo ? 'false' : 'true', on: () => { S.mudo = !S.mudo; guardar(); mapa(); } }, icon('dial'), h('span', {}, h('b', { text: 'Sonido' }), h('small', { text: S.mudo ? 'apagado' : 'encendido: clics y avisos' })), h('span', { cls: 'ir', text: '›' })),
-      h('button', { cls: 'item', type: 'button', id: 'abrir', 'aria-pressed': S.abierto ? 'true' : 'false', on: () => { S.abierto = !S.abierto; guardar(); mapa(); } }, icon('cerebro'), h('span', {}, h('b', { text: 'Revisión' }), h('small', { text: S.abierto ? 'todas las instancias habilitadas' : 'habilitar todas las instancias' })), h('span', { cls: 'ir', text: '›' }))),
+      h('button', { cls: 'item', type: 'button', id: 'sonido', 'aria-pressed': S.mudo ? 'false' : 'true', on: () => { S.mudo = !S.mudo; guardar(); rehacer(); } }, icon('dial'), h('span', {}, h('b', { text: 'Sonido' }), h('small', { text: S.mudo ? 'apagado' : 'encendido: clics y avisos' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'abrir', 'aria-pressed': S.abierto ? 'true' : 'false', on: () => { S.abierto = !S.abierto; guardar(); rehacer(); } }, icon('cerebro'), h('span', {}, h('b', { text: 'Revisión' }), h('small', { text: S.abierto ? 'todas las instancias habilitadas' : 'habilitar todas las instancias' })), h('span', { cls: 'ir', text: '›' }))),
     h('div', { cls: 'estado', role: 'status' },
       h('div', { cls: 't' }, h('i'), 'Estado del sistema'),
       fila('fichas procesadas', dos(fichas())), fila('fichas en espera', dos(Object.keys(B.casos).filter(k => !S.vistos[k]).length)), fila('personas en espera', '0'), fila('mentor 4.2', homologado() ? 'cerrado' : 'activo'), fila('estado', 'conforme'),
@@ -723,7 +741,6 @@ function mapa(sel) {
       ul.appendChild(h('li', {}, h('button', { cls: 'rut' + (inst ? ' instalada' : '') + (a ? '' : ' cerrada'), type: 'button', 'aria-current': tSel === t ? 'true' : 'false', 'data-rut': t.id, on: () => { if (a) mapa({ rut: t.id }); } },
         h('span', { cls: 'n', text: dos(t.n) }), h('span', { text: a && entro ? t.herramienta : a ? 'Rutina sin abrir' : '· · ·' }),
         h('span', { cls: 'st', text: inst ? 'instalada' : a ? (S.inst[t.id] ? 'calibrando' : 'disponible') : 'cerrada' }))));
-      if (tSel === t) ul.appendChild(h('li', { cls: 'pildoras' }, t.conceptos.map(c => h('span', { cls: 'pil c' + (S.con[t.id + '/' + c.id] || 0), text: S.con[t.id + '/' + c.id] ? c.nombre : '· · ·' }))));
     });
     const le = S.abierto || modListo(n);
     ul.appendChild(h('li', {}, h('button', { cls: 'rut' + (hecho ? ' instalada' : '') + (le ? '' : ' cerrada'), type: 'button', 'aria-current': sel.exp === n ? 'true' : 'false', 'data-exp': n, on: () => { if (le) mapa({ exp: n }); } },
@@ -746,19 +763,31 @@ function mapa(sel) {
     S.mentor[clave] = 1; guardar();
     aviso = mentor(clave === 'final' ? MENTOR_MOD.final : MENTOR_MOD[clave.slice(1)], null, h('button', { cls: 'btn solo sec', type: 'button', text: 'Entendido ›', on: e => e.target.closest('.mentor').remove() }));
   }
-  pintar(tope(), m, aviso, c, pie());
-  const curs = m.querySelectorAll('[aria-current="true"]'), cur = curs[curs.length - 1]; if (cur) m.scrollTop = Math.max(0, cur.offsetTop - m.offsetTop - m.clientHeight / 2 + cur.offsetHeight / 2);
+  const f = frente(), sigue = (f.rut && f.rut === sel.rut) || (f.exp && f.exp === sel.exp) || (f.fin && sel.fin);
+  const rotulo = sigue ? h('div', { cls: 'sigue caps', text: homologado() ? 'Formación completa' : 'Lo que sigue' })
+    : h('button', { cls: 'sigue volver-sigue', type: 'button', on: () => mapa(), text: '‹ Volver a lo que sigue' });
+  pintar(tope(), aviso, rotulo, c, h('div', { cls: 'sigue caps recorrido-t', text: 'Tu recorrido' }), m);
+
 }
 
 function cartelRutina(t) {
-  const inst = !!S.rut[t.id], hizo = !!S.inst[t.id] || S.abierto;
+  const inst = !!S.rut[t.id], leyo = !!S.inst[t.id], hizo = leyo || S.abierto;
   const volver = () => mapa({ rut: t.id });
+  const boton = (id, cls, ico, txt, sub, on, apagado) => h('button', Object.assign({ cls, type: 'button', id, on }, apagado ? { disabled: '' } : {}),
+    icon(ico), h('span', {}, h('b', { text: txt }), sub ? h('small', { text: sub }) : null), h('span', { cls: 'ir', text: '›' }));
+  const bInst = (cls, txt, sub) => boton('instruccion', cls, 'cerebro', txt, sub, () => ronda({ modo: 'instruccion', t, titulo: 'Instrucción', lista: t.conceptos.map(c => c.ejercicio), conceptos: t.conceptos, volver }));
+  const bCal = (cls, txt, sub) => boton('calibracion', cls, 'dial', txt, sub, () => { const mm = mezclar(t.minis || [])[0]; ronda({ modo: 'calibracion', t, titulo: 'Calibración', tol: 2, lista: mezclar(pool(t)).slice(0, 7).concat(mm ? mm.consignas : []), volver }); }, !hizo);
+  const bLeg = (cls, txt, sub) => boton('legajos', cls, 'carpeta', txt, sub, () => ronda({ modo: 'legajos', t, titulo: 'Legajos', lista: legajos(t), volver }));
+  // un solo paso principal: primero la instrucción, después la calibración; lo demás queda como repaso
+  const acciones = !leyo && !S.abierto
+    ? [bInst('btn', 'Empezar la instrucción', t.conceptos.length + ' conceptos: cada uno se explica, se ve en un caso y se pregunta. No se califica.'), bCal('btn sec', 'Calibración', 'Se habilita al terminar la instrucción.')]
+    : !inst ? [bCal('btn', 'Ir a la calibración', 'Siete ejercicios y un legajo. Se toleran dos desvíos.'), bInst('btn sec', 'Repasar la instrucción', null)]
+    : [bLeg('btn sec', 'Repasar los legajos', null), bCal('btn sec', 'Repetir la calibración', null), bInst('btn sec', 'Repasar la instrucción', null)];
+  const paso = (n, txt, hecho, aca) => h('li', { cls: hecho ? 'hecho' : aca ? 'aca' : '' }, h('span', { cls: 'n', text: hecho ? '✓' : n }), txt);
   return h('section', { cls: 'vt', style: '--u:var(--u' + t.u + ')' }, cab('Rutina ' + dos(t.n) + ' · ' + t.titulo, null, MOD[t.u].icono),
     h('h2', { text: t.herramienta }), h('p', { cls: 'idea', text: t.idea }),
-    h('div', { cls: 'acciones' },
-      h('button', { cls: 'btn' + (hizo ? ' sec' : ''), type: 'button', id: 'instruccion', on: () => ronda({ modo: 'instruccion', t, titulo: 'Instrucción', lista: t.conceptos.map(c => c.ejercicio), conceptos: t.conceptos, volver }) }, icon('cerebro'), h('span', {}, h('b', { text: 'Instrucción' }), h('small', { text: t.conceptos.length + ' conceptos; cada uno se carga y se aplica. No se califica.' })), h('span', { cls: 'ir', text: '›' })),
-      h('button', Object.assign({ cls: 'btn' + (inst ? ' sec' : ''), type: 'button', id: 'calibracion', on: () => { const mm = mezclar(t.minis || [])[0]; ronda({ modo: 'calibracion', t, titulo: 'Calibración', tol: 2, lista: mezclar(pool(t)).slice(0, 7).concat(mm ? mm.consignas : []), volver }); } }, hizo ? {} : { disabled: '' }), icon('dial'), h('span', {}, h('b', { text: 'Calibración' }), h('small', { text: 'Siete ejercicios y un legajo. Se toleran dos desvíos.' })), h('span', { cls: 'ir', text: '›' })),
-      inst ? h('button', { cls: 'btn sec', type: 'button', id: 'legajos', on: () => ronda({ modo: 'legajos', t, titulo: 'Legajos', lista: legajos(t), volver }) }, icon('carpeta'), h('span', {}, h('b', { text: 'Legajos' }), h('small', { text: 'Repaso libre de los legajos de esta rutina.' })), h('span', { cls: 'ir', text: '›' })) : null),
+    h('ol', { cls: 'pasos', 'aria-label': 'Pasos de la rutina' }, paso(1, 'Instrucción', leyo, !leyo), paso(2, 'Calibración', inst, leyo && !inst)),
+    h('div', { cls: 'acciones' }, acciones),
     inst ? h('p', { cls: 'caps', style: 'color:var(--u)', text: '> Rutina instalada' }) : null);
 }
 function cartelExp(n) {
