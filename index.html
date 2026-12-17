@@ -1,33 +1,934 @@
-<!doctype html>
-<html lang="es-AR">
+<!DOCTYPE html>
+<html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Psicodiagnóstico · Estudio</title>
-  <meta name="description" content="Estudiá Psicodiagnóstico Aplicado con el mapa de cada unidad a la vista: leés, respondés y se encienden los conceptos.">
-  <meta name="theme-color" content="#0b0f14">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Psicodiag.">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="preload" href="fonts/eb-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="app.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenamiento normativo</title>
+<meta name="theme-color" content="#0c110a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Entrenamiento">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="claude:search" content="Entrenamiento normativo es un simulador de evaluador psicológico para estudiar Psicodiagnóstico Aplicado. Todo pasa dentro de una computadora de los 80: una terminal de pantalla verde de la Dirección de Homologación, donde el evaluador nunca ve a nadie, solo la ficha de cada sujeto, con su retrato en una trama de puntos. Se instalan rutinas resolviendo ejercicios cortos, legajos y expedientes, hasta la homologación final.">
+<style>
+@font-face{font-family:"DE Terminal";src:url(fuentes/terminal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DE Plex";src:url(fuentes/plex.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DE Plex";src:url(fuentes/plex-600.woff2) format("woff2");font-weight:600;font-display:swap}
+/* Todo pasa dentro de una computadora de los 80: un monitor beige alrededor y una pantalla de fósforo verde. Una tinta por
+   módulo, como las franjas de un logo de la época; el rojo, solo para lo humano (el objeto de cada sujeto, el desvío, el resto). */
+:root{color-scheme:dark;
+ --pantalla:#0c110a;--panel:#101a0d;--fosforo:#b9e88a;--fosforo-2:#8fb873;--tenue:#5f7d4d;--linea:#34492a;--linea-2:#a8dc80;--lima:#eaf7a0;--boton:#a6d97f;--tinta:#0c110a;--rojo:#ff5f4f;
+ --u1:#f0913e;--u2:#f2cf4a;--u3:#5cc46a;--u4:#4a9ee0;--u5:#eaf7a0;
+ --bisel:#d4c6a6;--bisel-t:#71664f;
+ --term:"DE Terminal","VT323",monospace;--mono:"DE Plex","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+ --bt:8px;--bl:8px;--bb:30px}
+@media (min-width:700px){:root{--bt:20px;--bl:22px;--bb:46px}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--pantalla);color:var(--fosforo);font-family:var(--mono);font-size:15.5px;line-height:1.55;text-shadow:0 0 4px rgba(185,232,138,.28)}
+h1,h2,h3{font-family:var(--term);font-weight:400;line-height:.92;margin:0;letter-spacing:.01em;text-transform:uppercase;color:var(--lima);text-shadow:0 0 8px rgba(234,247,160,.4);text-wrap:balance}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lima);outline-offset:2px}
+.ico{width:20px;height:20px;display:block;flex:none}
+.caps{text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+.tenue{color:var(--fosforo-2)}
+@keyframes titila{50%{opacity:0}}
+@keyframes imprime{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* el monitor: un marco fijo encima de todo, con la pantalla redondeada, líneas de barrido y la luz de encendido */
+.monitor{position:fixed;inset:0;pointer-events:none;z-index:60}
+.monitor::before,.monitor::after{content:"";position:absolute;top:var(--bt);left:var(--bl);right:var(--bl);bottom:var(--bb);border-radius:16px}
+.monitor::before{box-shadow:0 0 0 3px #26231b,0 0 0 200vmax var(--bisel),inset 0 0 60px rgba(0,0,0,.6)}
+.monitor::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);opacity:.6}
+.monitor .marca-m{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;gap:9px;font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--bisel-t);text-shadow:none}
+.monitor .marca-m .franjas{width:18px}.monitor .marca-m .franjas i{height:2px}
+.monitor .marca-m .largo{display:none}
+.monitor .led{position:absolute;right:calc(var(--bl) + 12px);bottom:12px;width:6px;height:6px;border-radius:50%;background:#7bd34f;box-shadow:0 0 6px #7bd34f}
+@media (min-width:700px){.monitor .marca-m .largo{display:inline}}
+</style>
 </head>
 <body>
-  <div id="app" aria-live="polite"><p class="boot">Cargando…</p></div>
-  <div id="layer"></div>
-  <noscript><p class="boot">Esta app necesita JavaScript activado.</p></noscript>
-  <script src="content/curso.js"></script>
-  <script src="content/tema.js"></script>
-  <script src="content/viajeros.js"></script>
-  <script src="pixel.js"></script>
-  <script src="arte.js"></script>
-  <script src="sonido.js"></script>
-  <script src="app.js"></script>
+<style>
+main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl) + 14px) calc(var(--bb) + 34px);display:flex;flex-direction:column;gap:14px;overflow-x:hidden}
+.franjas{display:grid;gap:2px}
+.franjas i{display:block;height:4px}
+.franjas i:nth-child(1){background:var(--u1)}.franjas i:nth-child(2){background:var(--u2)}.franjas i:nth-child(3){background:var(--u3)}.franjas i:nth-child(4){background:var(--u4)}
+/* la cabecera: el logo de la terminal y el avance */
+.tope{display:flex;flex-direction:column;gap:7px}
+.logo{display:flex;align-items:flex-end;gap:12px}
+.logo h1{font-size:clamp(30px,9.6vw,64px)}
+.logo .franjas{width:36px;margin-bottom:8px}
+.avance{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fosforo-2)}
+.celdas{flex:1;display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.celdas i{height:12px;border:1.5px solid var(--u);opacity:.4;border-radius:1px}
+.celdas i.on{background:var(--u);opacity:1;box-shadow:0 0 5px var(--u)}
+.avance b{color:var(--fosforo);font-weight:400}
+/* el mapa es el menú, como el costado de la terminal */
+.mapa{border:1.5px solid var(--linea);border-radius:10px;padding:6px;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px;background:var(--panel)}
+.mod{display:grid;grid-template-columns:5px 22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:1.5px solid transparent;border-radius:8px;padding:9px 10px 9px 6px;cursor:pointer;color:var(--fosforo);text-shadow:inherit}
+.mod .u{width:5px;height:28px;border-radius:2px;background:var(--u);box-shadow:0 0 5px var(--u)}
+.mod small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2);line-height:1.3}
+.mod b{display:block;font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+.mod .st{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fosforo-2);text-align:right}
+.mod.listo .st{color:var(--u)}
+.mod.cerrado{color:var(--tenue);cursor:default}
+.mod.cerrado .u{opacity:.3;box-shadow:none}
+.mod[aria-current="true"]{border-color:var(--linea-2);background:rgba(168,220,128,.07)}
+.mod[aria-current="true"] .st::after{content:" ›";color:var(--fosforo)}
+.rutinas{list-style:none;margin:2px 0 6px 13px;padding:0 0 0 10px;border-left:1.5px dashed var(--linea);display:flex;flex-direction:column;gap:2px}
+.rut{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1.5px solid transparent;border-radius:6px;padding:7px 8px;cursor:pointer;color:var(--fosforo);font-size:14px;line-height:1.3;text-shadow:inherit}
+.rut .n{color:var(--u);font-weight:600}
+.rut .n .ico{width:18px;height:18px}
+.rut .st{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fosforo-2);text-align:right}
+.rut.instalada .st{color:var(--u)}
+.rut.cerrada{color:var(--tenue);cursor:default}
+.rut.cerrada .n{color:var(--tenue)}
+.rut[aria-current="true"]{border-color:var(--linea-2);background:rgba(168,220,128,.07)}
+.pildoras{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 6px 34px}
+.pil{font-size:11.5px;padding:1px 7px;border:1px dashed var(--linea);color:var(--tenue);border-radius:3px}
+.pil.c1{border:1px solid var(--fosforo-2);color:var(--fosforo)}
+.pil.c2{border:1px solid var(--u);background:var(--u);color:var(--tinta);text-shadow:none;font-weight:600}
+/* las ventanas de la terminal */
+.vt{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:12px}
+.vt-cab{display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fosforo-2);min-width:0}
+.vt-cab i{flex:1;border-top:1.5px dashed var(--linea);min-width:14px}
+.vt-cab .ico{color:var(--u,var(--fosforo))}
+.vt h2{font-size:42px}
+.vt p{margin:0}
+.idea::before{content:"> ";color:var(--fosforo-2)}
+.acciones{display:flex;flex-direction:column;gap:8px}
+.btn{display:flex;align-items:center;gap:12px;background:var(--boton);color:var(--tinta);text-shadow:none;border:1.5px solid var(--boton);border-radius:6px;padding:10px 13px;cursor:pointer;text-align:left;box-shadow:0 0 10px rgba(166,217,127,.22)}
+.btn b{display:block;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:14px;line-height:1.3}
+.btn small{display:block;font-size:12.5px;line-height:1.35;opacity:.85}
+.btn .ir{margin-left:auto;font-weight:600;font-size:16px}
+.btn.sec{background:transparent;color:var(--fosforo);border-color:var(--fosforo-2);box-shadow:none;text-shadow:0 0 4px rgba(185,232,138,.28)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.solo{align-self:flex-start;justify-content:center;font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:14px;padding:10px 18px}
+.memo{border:1.5px dashed var(--linea);border-radius:6px;padding:10px 12px;font-size:14.5px}
+.memo .firma{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2)}
+.resto{color:var(--rojo);text-shadow:0 0 6px rgba(255,95,79,.5);margin-top:6px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+/* el pie: más del menú y el estado del sistema */
+.pie{display:grid;gap:10px;margin-top:4px}
+.menu{border:1.5px solid var(--linea);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;background:var(--panel)}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none;border:1.5px solid transparent;border-radius:8px;padding:9px 10px;cursor:pointer;text-align:left;color:var(--fosforo);text-shadow:inherit}
+.item b{font-weight:600;font-size:13.5px;letter-spacing:.1em;text-transform:uppercase}
+.item small{display:block;font-size:11.5px;color:var(--fosforo-2);line-height:1.3}
+.item .ir{color:var(--fosforo-2)}
+.item:hover{border-color:var(--linea)}
+.item[aria-pressed="true"]{border-color:var(--linea-2)}
+.estado{border:1.5px solid var(--linea);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.85;color:var(--fosforo-2);text-transform:uppercase;letter-spacing:.1em}
+.estado .t{color:var(--fosforo);display:flex;align-items:center;gap:8px}
+.estado .t i{width:7px;height:7px;border-radius:50%;background:var(--u3);box-shadow:0 0 6px var(--u3)}
+.estado .f{display:flex;justify-content:space-between;gap:10px}
+.estado .f b{color:var(--fosforo);font-weight:400}
+.cursor{animation:titila 1.1s steps(1) infinite}
+.lema{margin:0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+@media (min-width:700px){.pie{grid-template-columns:1fr 1fr}.lema{grid-column:1/-1}}
+</style>
+<style>
+/* el arranque: la intro es la computadora encendiéndose, sin explicar nada */
+.arranque{font-size:13.5px;gap:6px}
+.arranque .l{display:flex;align-items:baseline;gap:6px;opacity:0;animation:aparece .01s linear forwards;animation-delay:calc(var(--d) * .25s)}
+.arranque .l i{flex:1;border-bottom:1.5px dotted var(--linea);transform:translateY(-4px);min-width:12px}
+.arranque .l b{color:var(--lima);font-weight:600;white-space:nowrap}
+.arranque .btn{opacity:0;animation:aparece .01s linear forwards;animation-delay:2.2s}
+@keyframes aparece{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.arranque .l,.arranque .btn{opacity:1}}
+/* la bandeja: la consola de teclas, abajo de la pantalla, solo con el aparato de la consigna */
+.monitor::before,.monitor::after{transition:bottom .25s}
+#bandeja{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:center;padding:0 var(--bl) 8px;pointer-events:none}
+#bandeja:empty{display:none}
+#bandeja .consola{pointer-events:auto;width:min(100%,780px);max-height:46vh;overflow:auto}
+.pie-ej,.pie-ej .btn,.asignar{scroll-margin-bottom:calc(var(--bb) + 20px)}
+.en-consola{margin:0;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fosforo-2)}
+/* la consola: plástico beige, una placa con el nombre del grupo, tornillos */
+.consola{position:relative;background:linear-gradient(#ddd0b2,#cbbd9b);border-radius:14px;padding:10px 14px 14px;color:#3b342a;font-family:var(--mono);text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.12),0 3px 0 #a3957a,0 8px 18px rgba(0,0,0,.35)}
+.consola-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.placa-c{background:#2d2822;color:#eadfc4;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;padding:3px 10px;border-radius:3px;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.leyenda{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b604d}
+.tornillo{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(#f1ead9,#9a8d72);box-shadow:inset 0 0 0 1px #8a7d62}
+.tornillo::after{content:"";position:absolute;left:1px;right:1px;top:3px;height:1px;background:#7a6e56;transform:rotate(35deg)}
+.tornillo:nth-of-type(1){top:5px;left:5px}.tornillo:nth-of-type(2){top:5px;right:5px}.tornillo:nth-of-type(3){bottom:5px;left:5px}.tornillo:nth-of-type(4){bottom:5px;right:5px}
+.tecla{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.tecla:disabled{cursor:default}
+.consola:not(.bloqueada) .tecla:disabled{opacity:.35}
+.rotulo{display:block;font-family:var(--term);font-size:14px;line-height:1;letter-spacing:.02em;text-transform:uppercase;text-align:center;overflow-wrap:normal;hyphens:manual}
+.consola .pos span,.consola .teclado>span:first-child,.consola .maquina span span,.consola .sello .marca,.consola .muesca-b>span:first-child,.consola .piano>.vertical{font-family:var(--term);letter-spacing:.03em}
+.consola .pos span{font-size:14.5px;line-height:1}
+.consola .teclado>span:first-child{font-size:14px;line-height:1}
+.consola .maquina span span{font-size:12.5px;line-height:1}
+.consola .sello .marca{font-size:12.5px;line-height:1}
+.consola .muesca-b>span:first-child{font-size:14px}
+.consola .piano>.vertical{font-size:15px}
+.led{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#7d725e;box-shadow:inset 0 1px 1px rgba(0,0,0,.5);opacity:0}
+.tecla.ok .led{opacity:1;background:#6fe05a;box-shadow:0 0 8px #6fe05a}
+.tecla.mal .led{opacity:1;background:#ff5f4f;box-shadow:0 0 8px #ff5f4f}
+.tecla.ok,.tecla.mal{border-radius:10px;outline-offset:3px}
+.tecla.ok{outline:2.5px solid #3e9a33}
+.tecla.mal{outline:2.5px dashed #d0453a}
+/* pulsadores cuadrados con luz */
+.ctrl-pulsador{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:12px 8px}
+.pulsador{display:flex;flex-direction:column;align-items:center;gap:7px}
+.pulsador .boton{width:44px;height:40px;border-radius:7px;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 70%,#fff),var(--k) 55%,color-mix(in srgb,var(--k) 72%,#000));box-shadow:0 5px 0 color-mix(in srgb,var(--k) 50%,#000),0 6px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .08s,box-shadow .08s}
+.pulsador.on .boton{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--k) 50%,#000),0 0 16px var(--k),inset 0 0 10px rgba(255,255,255,.6)}
+/* botones redondos de arcade */
+.ctrl-arcade{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:12px 8px}
+.arcade{display:flex;flex-direction:column;align-items:center;gap:8px}
+.arcade .boton{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--k) 55%,#fff),var(--k) 55%,color-mix(in srgb,var(--k) 70%,#000));box-shadow:0 0 0 4px #2d2822,0 0 0 6px #9a8d72,0 6px 0 4px #1d1915;transition:transform .08s,box-shadow .08s}
+.arcade.on .boton{transform:translateY(4px);box-shadow:0 0 0 4px #2d2822,0 0 0 6px #9a8d72,0 2px 0 4px #1d1915,0 0 18px 6px var(--k)}
+/* teclas redondas de máquina de escribir */
+.ctrl-maquina{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+.maquina{width:clamp(52px,18vw,66px);height:clamp(52px,18vw,66px)}
+.maquina>span:first-child{display:grid;place-items:center;width:clamp(48px,17vw,62px);height:clamp(48px,17vw,62px);border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a443c,#1d1a16);color:#f1e9d6;font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 0 0 3px #d9d9d9,0 0 0 4px #7d7d7d,0 6px 0 4px #4a4a4a;transition:transform .08s,box-shadow .08s}
+.maquina>span:first-child span{padding:0 4px;line-height:1.1}
+.maquina.on>span:first-child{transform:translateY(5px);box-shadow:0 0 0 3px #d9d9d9,0 0 0 4px #7d7d7d,0 1px 0 4px #4a4a4a,0 0 0 7px var(--k)}
+/* teclado de 3 × 3 */
+.ctrl-teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.teclado>span:first-child{display:grid;place-items:center;min-height:42px;padding:4px;border-radius:6px;background:linear-gradient(#f6eedb,#d6c8a6);border:1px solid #9a8b6c;border-top:4px solid var(--k);box-shadow:0 4px 0 #9a8b6c;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.15;transition:transform .08s,box-shadow .08s}
+.teclado.on>span:first-child{transform:translateY(3px);box-shadow:0 1px 0 #9a8b6c,inset 0 0 10px color-mix(in srgb,var(--k) 60%,transparent)}
+/* teclas largas que se traban (las otras saltan) */
+.ctrl-piano{display:flex;gap:4px;align-items:flex-start;height:150px;padding:0 2px}
+.piano{flex:1;height:138px;min-width:0}
+.piano>.franja{display:block;height:8px;background:var(--k);border-radius:3px 3px 0 0}
+.piano>.vertical{display:flex;align-items:center;justify-content:center;height:130px;background:linear-gradient(90deg,#efe5cd,#f8f1df 40%,#d9cca9);border:1px solid #9a8b6c;border-top:0;border-radius:0 0 6px 6px;box-shadow:0 8px 0 #9a8b6c;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.08em;text-transform:uppercase;transition:transform .1s,box-shadow .1s}
+.piano.on>.vertical{transform:rotate(180deg) translateY(-7px);box-shadow:0 1px 0 #9a8b6c;background:linear-gradient(90deg,#e2d5b6,#eadfc6 40%,#cbbd98)}
+.piano.on>.franja{transform:translateY(7px)}
+.piano .led{top:auto;bottom:-6px;right:50%;transform:translateX(50%)}
+/* palancas */
+.ctrl-palanca{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+@media (max-width:360px){.ctrl-palanca{grid-template-columns:1fr 1fr;gap:12px 8px}}
+.palanca{display:flex;flex-direction:column;align-items:center;gap:8px}
+.palanca .base{position:relative;width:38px;height:56px}
+.palanca .base::before{content:"";position:absolute;left:4px;right:4px;top:14px;height:30px;border-radius:5px;background:linear-gradient(#bdb5a3,#8f8774);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.palanca .mango{position:absolute;left:50%;top:29px;width:9px;height:26px;margin-left:-4.5px;border-radius:5px;background:linear-gradient(90deg,#8e959b,#f2f4f5 45%,#8e959b);transform-origin:50% 0;transform:rotate(0deg);transition:transform .15s}
+.palanca .mango::after{content:"";position:absolute;left:-3px;bottom:-5px;width:15px;height:10px;border-radius:5px;background:var(--k);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.palanca.on .mango{transform:rotate(180deg)}
+/* interruptores basculantes */
+.ctrl-basculante{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.basculante{display:flex;align-items:center;gap:9px;text-align:left}
+.basculante .rocker{flex:none;width:24px;height:40px;border-radius:4px;background:linear-gradient(#2d2822 50%,color-mix(in srgb,var(--k) 85%,#000) 50%);box-shadow:0 0 0 3px #1f1b17,0 3px 0 3px #14110e;transform:perspective(90px) rotateX(20deg);transition:transform .12s,box-shadow .12s}
+.basculante.on .rocker{transform:perspective(90px) rotateX(-20deg);box-shadow:0 0 0 3px #1f1b17,0 3px 0 3px #14110e,0 0 12px var(--k)}
+.basculante .rotulo{text-align:left}
+/* botonera de ascensor */
+.ctrl-ascensor{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.ascensor{display:flex;align-items:center;gap:9px;text-align:left}
+.ascensor .boton{flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fbf8f1,#aaa396);box-shadow:0 0 0 3px #8c867a,0 0 0 5px #e1dbcd,0 3px 0 5px #a09a8c;transition:box-shadow .12s}
+.ascensor.on .boton{box-shadow:0 0 0 3px var(--k),0 0 0 5px #e1dbcd,0 0 12px 5px var(--k)}
+.ascensor .rotulo{text-align:left}
+/* botones con tapa de seguridad */
+.ctrl-tapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:12px 8px}
+.tapa{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tapa .zocalo{position:relative;width:54px;height:44px;border-radius:6px;background:repeating-linear-gradient(45deg,#f2cf4a 0 6px,#2d2822 6px 12px);display:grid;place-items:center}
+.tapa .boton{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--k) 55%,#fff),var(--k) 60%,color-mix(in srgb,var(--k) 70%,#000));box-shadow:0 3px 0 #1d1915}
+.tapa .cubierta{position:absolute;inset:-3px;border-radius:7px;background:rgba(235,230,215,.45);border:2px solid #8f8774;transform-origin:50% 0;transition:transform .2s}
+.tapa.on .cubierta{transform:perspective(160px) rotateX(75deg)}
+.tapa.on .boton{box-shadow:0 0 14px 4px var(--k)}
+/* sellos de goma */
+.ctrl-sello{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}
+.sello{display:flex;flex-direction:column;align-items:center}
+.sello .mango{width:22px;height:30px;border-radius:11px 11px 4px 4px;background:linear-gradient(90deg,#6e4a2f,#b0815a 45%,#6e4a2f);transition:transform .12s}
+.sello .pie{width:58px;height:10px;border-radius:3px;background:#3a2c20;transition:transform .12s}
+.sello .marca{display:grid;place-items:center;margin-top:8px;min-height:34px;width:100%;padding:3px;border:2px solid var(--k);border-radius:4px;color:color-mix(in srgb,var(--k) 65%,#000);font-size:9px;letter-spacing:.05em;text-transform:uppercase;text-align:center;line-height:1.1;transform:rotate(-3deg)}
+.sello.on .mango,.sello.on .pie{transform:translateY(7px)}
+.sello.on .marca{background:color-mix(in srgb,var(--k) 25%,transparent)}
+/* perilla y llave: el aparato gira hacia la posición elegida */
+.ctrl-giro{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
+.dial-c{position:relative;width:112px;height:112px}
+.dial-c .marca-d{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a))}
+.dial-c .marca-d b{position:absolute;left:-7px;top:-56px;width:14px;text-align:center;font-size:10px;font-weight:600;transform:rotate(calc(-1 * var(--a)))}
+.dial-c .marca-d::before{content:"";position:absolute;left:-1px;top:-43px;width:2px;height:6px;background:#3b342a}
+.dial-c .pomo{position:absolute;left:24px;top:24px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a443c,#1d1a16 70%);box-shadow:0 0 0 3px #8f8774,0 4px 0 3px #6a6150,0 6px 10px rgba(0,0,0,.35);transform:rotate(var(--a));transition:transform .3s}
+.dial-c .pomo::after{content:"";position:absolute;left:30px;top:4px;width:4px;height:22px;border-radius:2px;background:#f2cf4a}
+.dial-c.puntero .pomo{background:radial-gradient(circle at 40% 35%,#e9dfc8,#b3a787 70%);box-shadow:0 0 0 3px #6a6150,0 4px 0 3px #4d463a,0 6px 10px rgba(0,0,0,.35)}
+.dial-c.puntero .pomo::after{left:26px;top:-6px;width:12px;height:40px;border-radius:6px 6px 3px 3px;background:#2d2822}
+.dial-c.llave .pomo{background:radial-gradient(circle at 40% 35%,#f4f1ea,#a7a196 70%)}
+.dial-c.llave .pomo::after{left:27px;top:6px;width:10px;height:52px;border-radius:3px;background:linear-gradient(90deg,#8e959b,#eef0f1 45%,#8e959b)}
+.lista-d{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pos{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px #a3957a}
+.pos b{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#2d2822;font-size:10px}
+.pos span{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.pos.on{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px #2d2822}
+/* deslizador */
+.ctrl-deslizador{padding:6px 10px 0}
+.riel{position:relative;height:38px}
+.riel .surco{position:absolute;left:4%;right:4%;top:15px;height:8px;border-radius:4px;background:#2d2822;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.riel .muesca{position:absolute;top:6px;width:2px;height:26px;margin-left:-1px;background:#6b604d}
+.riel .cursor-d{position:absolute;top:2px;width:22px;height:34px;margin-left:-11px;border-radius:4px;background:repeating-linear-gradient(#e9e3d3 0 3px,#a89f8b 3px 5px);box-shadow:0 3px 0 #6a6150,0 4px 6px rgba(0,0,0,.35);transition:left .3s}
+.pos-d{position:relative;height:42px;margin-top:4px}
+.muesca-b{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:25%}
+.muesca-b>span:first-child{font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:4px;box-shadow:inset 0 0 0 1px #a3957a;background:rgba(255,255,255,.28);border-top:3px solid var(--k)}
+.muesca-b.on>span:first-child{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px #2d2822}
+/* asignar con la consola (etiquetas y fichas) */
+.asignar{display:flex;flex-direction:column;gap:5px}
+.fila-a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;background:transparent;border:1.5px solid var(--linea);border-radius:6px;padding:8px 10px;color:var(--fosforo);cursor:pointer;font-size:14px;line-height:1.4;text-shadow:inherit}
+.fila-a .v{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fosforo-2);text-align:right}
+.fila-a.lleno .v{color:var(--lima)}
+.fila-a.actual{border-color:var(--lima);background:rgba(234,247,160,.08)}
+.fila-a.actual .t::before{content:"> ";color:var(--lima)}
+.fila-a .corr{grid-column:1/-1;font-size:12.5px;font-weight:600}
+.fila-a.bien{border-color:var(--boton)}.fila-a.bien .corr{color:var(--boton)}
+.fila-a.mal{border-color:var(--rojo)}.fila-a.mal .corr{color:var(--rojo)}
+.fila-a:disabled{cursor:default}
+.def{margin-top:-4px}
+[hidden]{display:none!important}
+/* MENTOR 4.2: el programa de instrucción, alegre y perfecto */
+.mentor-cuerpo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.avatar{display:block;width:58px;height:58px;color:var(--lima);filter:drop-shadow(0 0 5px rgba(234,247,160,.45))}
+.avatar svg{display:block;width:100%;height:100%}
+.avatar .ojos{transform-box:fill-box;transform-origin:center;animation:parpadeo 5.5s infinite}
+@keyframes parpadeo{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.avatar .ojos{animation:none}}
+.msj{display:flex;flex-direction:column;gap:9px;min-width:0}
+.msj p{margin:0}
+.frase{color:var(--lima);font-weight:600}
+.lista-m{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.lista-m b{display:block;color:var(--lima);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12.5px}
+.nota{border:1.5px dashed var(--linea);border-radius:6px;padding:10px 12px;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+.nota p{margin:0}
+.nota .firma{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2)}
+/* la intro */
+.intro{gap:14px}
+.intro p{font-size:15.5px;line-height:1.6}
+/* la pantalla de ingreso del prólogo */
+.ingreso{padding:18px 16px}
+.ingreso h2{font-size:clamp(50px,15vw,88px);color:var(--fosforo);text-shadow:0 0 10px rgba(185,232,138,.45)}
+.ingreso .franjas{gap:3px}
+.campo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--linea);border-radius:6px;padding:8px 12px}
+.campo small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2);line-height:1.3}
+.campo span{font-size:14px}
+/* la ronda */
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.volver{background:none;border:1.5px solid var(--fosforo-2);border-radius:6px;padding:4px 12px;cursor:pointer;color:var(--fosforo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-shadow:inherit}
+.tol{display:flex;align-items:center;gap:5px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fosforo-2)}
+.tol i{width:14px;height:14px;border-radius:2px;background:var(--boton);box-shadow:0 0 6px rgba(166,217,127,.5)}
+.tol i.g{background:var(--rojo);box-shadow:0 0 6px rgba(255,95,79,.6)}
+.tira{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.tira i{height:7px;border:1.5px solid var(--u);opacity:.4;border-radius:1px}
+.tira i.on{background:var(--u);opacity:1}
+.tira i.aca{opacity:1;outline:1.5px solid var(--lima);outline-offset:1.5px}
+.r-tit{display:flex;flex-direction:column;gap:6px}
+.r-tit h2{font-size:48px}
+.r-tit .sub{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--u,var(--fosforo-2))}
+.r-tit .sub i{flex:1;border-top:1.5px dashed currentColor;opacity:.6;min-width:14px}
+/* la ficha del sujeto: no se ve a nadie, se ve su ficha */
+.ficha{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:10px 12px 12px}
+.ficha-cuerpo{display:grid;grid-template-columns:50% minmax(0,1fr);gap:12px;margin-top:9px}
+.retrato{container-type:inline-size;position:relative;aspect-ratio:9/16;border:1.5px dashed var(--linea);border-radius:6px;overflow:hidden;background:#081006}
+.ascii{margin:0;font-family:var(--mono);font-weight:600;font-size:calc(100cqi / (var(--cols, 32) * .605));line-height:1;letter-spacing:0;white-space:pre;color:var(--fosforo);text-shadow:none}
+.ascii.nueva{animation:imprime .9s steps(12,end) both}
+.ascii .t0{color:#43703a}.ascii .t1{color:#86b864}.ascii .t2{color:#d4f7a6;text-shadow:0 0 4px rgba(212,247,166,.5)}
+.ascii .r{color:var(--rojo);text-shadow:0 0 5px rgba(255,95,79,.75)}
+.retrato.p{border-style:solid;background:#060c05}
+.retrato canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.2px rgba(185,232,138,.45))}
+.retrato.p::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.16) 2px 3px)}
+.sin-imagen{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.datos-f{display:flex;flex-direction:column;gap:9px;min-width:0}
+.datos-f small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2);line-height:1.3}
+.cod{display:block;font-family:var(--term);font-weight:400;font-size:46px;line-height:.85;color:var(--lima);text-shadow:0 0 8px rgba(234,247,160,.45);overflow-wrap:anywhere}
+.cod.largo{font-size:28px;line-height:.95}
+.placa span,.datos-f span{display:block;font-size:13px;line-height:1.35}
+.datos-f .cursor{display:inline}
+.decl{margin:10px 0 0;font-size:13.5px;color:var(--fosforo-2)}
+.con-ficha,.trabajo{display:flex;flex-direction:column;gap:14px}
+@media (min-width:900px){main:has(.con-ficha){max-width:1040px}
+  .con-ficha{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+  .con-ficha .ficha-cuerpo{display:flex;flex-direction:column-reverse;gap:12px}
+  .con-ficha .vt-cab{flex-wrap:wrap;row-gap:2px}.con-ficha .vt-cab>i{display:none}
+  .con-ficha .cod{font-size:56px!important}.con-ficha .cod.largo{font-size:30px!important}}
+@media (min-width:700px){.ficha-cuerpo{grid-template-columns:240px minmax(0,1fr);gap:20px}.cod{font-size:68px}.cod.largo{font-size:40px}.placa span,.datos-f span{font-size:14.5px}}
+details.caso{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:10px 14px}
+details.caso summary{cursor:pointer;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fosforo-2)}
+details.caso p{margin:10px 0 0}
+details.caso .p{color:var(--lima);font-weight:600;margin-right:6px}
+.carga{border:1.5px solid var(--u);border-radius:10px;overflow:hidden;background:var(--panel)}
+.carga .franja-u{background:var(--u);color:var(--tinta);text-shadow:none;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:4px 12px;font-weight:600}
+.carga .cuerpo{padding:10px 14px 12px}
+.carga h3{font-size:36px;color:var(--u);text-shadow:0 0 8px color-mix(in srgb,var(--u) 45%,transparent)}
+.carga p{margin:6px 0 0}
+.carga .ej{font-size:14px;color:var(--fosforo-2)}
+.tarjeta{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:12px}
+.vineta{margin:0}
+.consigna{margin:0;font-weight:600;color:var(--lima)}
+.consigna::before{content:"> "}
+.ops{display:flex;flex-direction:column;gap:7px}
+.op{background:transparent;border:1.5px solid var(--linea);border-radius:6px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--fosforo);font-size:14.5px;line-height:1.45;text-shadow:inherit}
+.op:hover:not(:disabled){border-color:var(--fosforo-2)}
+.op[aria-pressed="true"]{border-color:var(--lima);background:rgba(234,247,160,.1)}
+.op.bien{background:var(--boton);border-color:var(--boton);color:var(--tinta);text-shadow:none}
+.op.mal{background:var(--rojo);border-color:var(--rojo);color:var(--tinta);text-shadow:none}
+.op:disabled{cursor:default}
+.op:disabled:not(.bien):not(.mal){opacity:.5}
+.item-f{display:flex;flex-direction:column;gap:6px;padding:9px 0;border-top:1.5px dashed var(--linea)}
+.item-f:first-child{border-top:0}
+.item-f select{width:100%;padding:9px 10px;border:1.5px solid var(--linea);border-radius:6px;background:var(--pantalla);color:var(--fosforo)}
+.item-f .corr{font-size:13px;font-weight:600}
+.item-f.bien select{border-color:var(--boton)}.item-f.bien .corr{color:var(--boton)}
+.item-f.mal select{border-color:var(--rojo)}.item-f.mal .corr{color:var(--rojo)}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding-bottom:5px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2)}
+th,td{border:1.5px solid var(--linea);padding:6px 8px;text-align:left}
+th{font-weight:600;color:var(--lima)}
+.pie-ej{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.dev{align-self:stretch;border:1.5px solid;border-radius:8px;padding:10px 12px}
+.dev.bien{border-color:var(--boton)}.dev.mal{border-color:var(--rojo)}
+.dev .sello{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:3px;font-weight:600;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta);text-shadow:none;margin-bottom:8px}
+.dev .sello .ico{width:15px;height:15px}
+.dev.bien .sello{background:var(--boton)}.dev.mal .sello{background:var(--rojo)}
+.dev .f{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2)}
+.id{font-size:10.5px;color:var(--tenue);text-align:right}
+/* el archivo de fichas */
+.suj{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1.5px dashed var(--linea)}
+.suj:first-of-type{border-top:0;padding-top:0}
+.suj b{display:block;font-family:var(--term);font-weight:400;font-size:38px;line-height:.85;color:var(--lima)}
+.suj p{margin:4px 0 0;font-size:14px}
+.sellito{display:inline-block;border:1.5px solid var(--fosforo-2);border-radius:3px;padding:0 8px;margin-top:7px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+</style>
+<div class="monitor" aria-hidden="true"><div class="marca-m"><span class="franjas"><i></i><i></i><i></i><i></i></span><span>DH-77</span><span class="largo">· Dirección de Homologación</span></div><span class="led"></span></div>
+<main id="app"><h1>Entrenamiento normativo</h1></main>
+<div id="bandeja" aria-label="Consola"></div>
+<script>
+(() => {
+const app = document.getElementById('app');
+let B = null, RET = {};
+const KEY = 'desvio-estandar-v1';
+let S = { visto: false, inst: {}, rut: {}, mod: {}, fin: {}, exp: {}, con: {}, vistos: {}, resp: 0, desv: 0, abierto: false, mentor: {} };
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
+
+/* ── íconos de línea ── */
+const ICONOS = {
+  ojo: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+  puerta: '<path d="M2.5 21h19"/><path d="M5 21V3.5h10.5V21"/><path d="M15.5 3.5l4 1.8V20l-4 1"/><circle cx="17.6" cy="12.6" r=".8" fill="currentColor" stroke="none"/>',
+  cerebro: '<path d="M12 4.8c-.9-1.5-2.9-2-4.4-1.2-1.3.7-1.8 2.1-1.5 3.3-1.6.4-2.6 1.9-2.4 3.5.1.9.6 1.7 1.3 2.2-.5 1.5.1 3.1 1.5 3.8 1 .5 2.1.5 3-.1.4 1.4 1.6 2.4 3 2.4"/><path d="M12 4.8c.9-1.5 2.9-2 4.4-1.2 1.3.7 1.8 2.1 1.5 3.3 1.6.4 2.6 1.9 2.4 3.5-.1.9-.6 1.7-1.3 2.2.5 1.5-.1 3.1-1.5 3.8-1 .5-2.1.5-3-.1-.4 1.4-1.6 2.4-3 2.4"/><path d="M12 4.8V19"/>',
+  engranaje: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/>',
+  lupa: '<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2l5.6 5.6"/>',
+  hoja: '<path d="M6 2.8h8.2l3.8 3.8v14.6H6z"/><path d="M14 2.8v4h4"/><path d="M8.8 11h6.4M8.8 14.2h6.4M8.8 17.4h4"/>',
+  sello: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M12 8.6l1 2.2 2.4.3-1.8 1.6.5 2.4L12 14l-2.1 1.1.5-2.4-1.8-1.6 2.4-.3z"/>',
+  dial: '<path d="M3.6 16.5a8.4 8.4 0 1 1 16.8 0"/><path d="M12 16.5l4.2-5.2"/><circle cx="12" cy="16.5" r="1.3" fill="currentColor" stroke="none"/><path d="M3 20h18"/>',
+  carpeta: '<path d="M2.8 6.5V4.8h6.4l2 2h10v12.4H2.8z"/><path d="M2.8 9.2h18.4"/>',
+  candado: '<rect x="5" y="10.5" width="14" height="10.2" rx="1.6"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/><path d="M12 14.4v2.6"/>',
+  tilde: '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+  cruz: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  persona: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/>',
+  ficha: '<rect x="3" y="4.5" width="18" height="15" rx="1.6"/><circle cx="8.5" cy="10.5" r="2.2"/><path d="M5.5 16.2c.6-1.6 1.6-2.4 3-2.4s2.4.8 3 2.4M14 9h4.5M14 12h4.5M14 15h3"/>',
+  pantalla: '<rect x="3" y="3.5" width="18" height="13" rx="1.6"/><path d="M9 20.5h6M12 16.5v4"/>' };
+const ico = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONOS[n] + '</svg>';
+
+/* ── el lore: nombra el juego, no lo que hay que estudiar ── */
+const MOD = {
+  1: { num: 'I', nombre: 'Admisión', icono: 'puerta', rango: 'Operador de admisión', unidad: 'Unidad 1 · Fundamentos epistemológicos y teóricos de la evaluación psicológica' },
+  2: { num: 'II', nombre: 'Proceso', icono: 'engranaje', rango: 'Técnico de proceso', unidad: 'Unidad 2 · Fundamentos metodológicos y técnicos de la evaluación psicológica' },
+  3: { num: 'III', nombre: 'Diseño y control', icono: 'lupa', rango: 'Auditor', unidad: 'Unidad 3 · Cómo diseñar un proceso de evaluación en la práctica profesional' },
+  4: { num: 'IV', nombre: 'Emisión', icono: 'hoja', rango: 'Emisor', unidad: 'Unidad 4 · Cómo comunicar los resultados de un proceso evaluativo' } };
+const PLACAS = ['El ojo clínico no existe.', 'Sin hipótesis no hay proceso.', 'Garantía de medios, no de resultados.', 'No se interpreta el puntaje bruto.', 'Una hipótesis y su contraria.', 'Más de un dato.', 'La devolución no es optativa.', 'Elegir los tests no es la primera decisión.'];
+/* frase suelta de cada sujeto; las instituciones mandan a su enviado */
+const SUJ = {
+  marta: ['Traje los anteojos por si había que leer algo.'], bruno: ['¿Acá abajo hay señal?'], elena: ['Todavía pongo dos tazas.'],
+  ivan: ['¿Esa placa siempre estuvo ahí?'], mauro: ['Perdón por la mano.'], lucia: ['La bufanda es de mi casa.'],
+  ramiro: ['Anoté todo, como me dijeron.'], pablo: ['¿Esto lleva mucho? Tengo una reunión.'], carla: ['Llegué veinte minutos antes.'],
+  nicolas: ['El camión quedó en doble fila.'], rocio: ['No sabía si había que traer algo.'], sandra: ['Vine caminando.'],
+  hector: ['Treinta años en la misma planta.'], milagros: ['Mi mamá espera afuera.'], joaquin: ['¿Puedo tocar ese botón?'],
+  andina: ['', true], barrio: ['', true] };
+const PUERTA = { 'Clínico': 'el Taller', 'Jurídico': 'el Tribunal', 'Laboral': 'la Planta', 'Educacional': 'la Academia', 'Social': 'el Programa' };
+/* la intro: la terminal se enciende; el mundo se deduce de los datos, no se explica */
+const ARRANQUE = [['Memoria', 'OK'], ['Patentes registradas', '40.112'], ['Piezas reemplazadas hoy', '1.304'], ['Fichas en espera', '17'], ['Personas en espera', '0'], ['Aspirante DH-77', 'en instrucción'], ['MENTOR 4.2', 'listo']];
+/* MENTOR 4.2 cierra todo con la misma frase, pase lo que pase */
+const FRASE = '¡Excelente! La Dirección celebra su conformidad.';
+/* MENTOR es una cara cuadrada, como un smiley de pantalla: marco, dos ojos que parpadean y una sonrisa de tres trazos */
+const AVATAR = '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/>'
+  + '<g class="ojos" fill="currentColor"><rect x="17" y="19" width="8" height="10"/><rect x="39" y="19" width="8" height="10"/></g>'
+  + '<path d="M16 38 L21 45 H43 L48 38" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="miter"/></svg>';
+const MENTOR_PRES = ['¡Hola, aspirante DH-77! Soy MENTOR 4.2, el programa de instrucción asistida de la Dirección. Voy a acompañarlo durante toda su formación, paso a paso, hasta su homologación como evaluador.',
+  'Dos normas para empezar: sin hipótesis no hay proceso, y el ojo clínico no existe.'];
+const MENTOR_COMO = [['Instrucción', 'Le presento un concepto y usted lo aplica en un ejercicio breve. No se califica.'],
+  ['Calibración', 'Siete ejercicios y un legajo. Se toleran dos desvíos. Si los supera, la rutina queda instalada.'],
+  ['Expediente', 'Con todas las rutinas de un módulo, usted audita un caso completo. Se toleran tres desvíos.'],
+  ['Homologación final', 'Con los cuatro módulos homologados, cinco expedientes sin manual, como el examen.']];
+const MENTOR_MOD = {
+  1: 'Módulo I · Admisión. Antes de evaluar, hay que saber qué tipo de proceso se pide, desde qué modelo se mira, cómo se registra el ingreso y qué límites éticos tiene el trabajo.',
+  2: 'Módulo II · Proceso. Aquí se instalan las fases del proceso, la formulación de hipótesis, la operacionalización de variables, la lectura de un baremo y la exploración del estado mental.',
+  3: 'Módulo III · Diseño y control. Planificar el proceso, elegir los instrumentos por su ficha técnica, distinguir los niveles de inferencia y controlar cada paso.',
+  4: 'Módulo IV · Emisión. Lo que se concluye también se comunica: la corrección de informes y el cierre del caso.',
+  final: 'Homologación final. Cinco expedientes completos, sin manual: los dos modelos de parcial, el caso integrador y dos casos nuevos. Es la última instancia de su formación.' };
+
+/* ── utilidades ── */
+const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag);
+  for (const k in a) { if (k === 'text') e.textContent = a[k]; else if (k === 'cls') e.className = a[k]; else if (k === 'on') e.addEventListener('click', a[k]); else if (k === 'html') e.innerHTML = a[k]; else e.setAttribute(k, a[k]); }
+  kids.flat().forEach(c => { if (c != null && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; };
+const icon = n => h('span', { html: ico(n), style: 'display:contents' });
+
+/* ── sonido: sintetizado, corto y bajo. Las teclas de la consola hacen clic; conforme, un pitido de terminal; desvío,
+   un zumbido grave. Se apaga desde el menú («Sonido»). ── */
+let AC = null;
+function sonar(tipo) {
+  if (S.mudo) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + 0.005, g = AC.createGain(); g.connect(AC.destination);
+    if (tipo === 'clic') {
+      const buf = AC.createBuffer(1, Math.round(AC.sampleRate * 0.035), AC.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 5);
+      const src = AC.createBufferSource(), f = AC.createBiquadFilter(); src.buffer = buf;
+      f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.4; src.connect(f); f.connect(g); g.gain.value = 0.5; src.start(t);
+    } else {
+      const o = AC.createOscillator(), f = AC.createBiquadFilter(), bien = tipo === 'bien', dur = bien ? 0.09 : 0.24;
+      o.type = bien ? 'square' : 'sawtooth'; o.frequency.setValueAtTime(bien ? 1180 : 118, t);
+      if (bien) o.frequency.setValueAtTime(1570, t + 0.045);
+      f.type = 'lowpass'; f.frequency.value = bien ? 3200 : 900; o.connect(f); f.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(bien ? 0.05 : 0.09, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur + 0.02);
+    }
+  } catch (e) { /* sin audio: el juego sigue igual */ }
+}
+document.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('.tecla'); if (k && !k.disabled) sonar('clic'); }, true);
+const pintar = (...p) => { if (typeof bandeja === 'function') bandeja(null); app.innerHTML = ''; p.flat().forEach(x => x && app.appendChild(x)); window.scrollTo(0, 0); };
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+const dos = n => String(n).padStart(2, '0');
+const temasDe = n => B.temas.filter(t => t.u === n);
+const pool = t => t.conceptos.map(c => c.ejercicio).concat(t.practica);
+const legajos = t => (t.minis || []).flatMap(m => m.consignas);
+const modAbierto = n => S.abierto || n === 1 || !!S.mod[n - 1];
+const rutAbierta = t => { const l = temasDe(t.u), i = l.indexOf(t); return S.abierto || (modAbierto(t.u) && (i === 0 || !!S.rut[l[i - 1].id])); };
+const modListo = n => temasDe(n).every(t => S.rut[t.id]);
+const finales = () => B.completos.filter(c => c.tipo === 'simulacro');
+const homologado = () => finales().every(c => S.fin[c.id]);
+const rango = () => { if (homologado()) return 'Evaluador homologado'; let r = 'Aspirante'; [1, 2, 3, 4].forEach(n => { if (S.mod[n]) r = MOD[n].rango; }); return r; };
+const instaladas = () => B.temas.filter(t => S.rut[t.id]).length;
+const fichas = () => Object.keys(S.vistos).length;
+const restoPropio = () => S.resp ? Math.max(1, Math.round(100 * S.desv / S.resp)) : 0;
+const frente = () => { for (const n of [1, 2, 3, 4]) { if (!modAbierto(n)) break; const t = temasDe(n).find(x => !S.rut[x.id]); if (t) return { rut: t.id }; if (!S.mod[n]) return { exp: n }; } return { fin: 1 }; };
+const memo = (t, extra) => h('div', { cls: 'memo' }, '> ' + t, extra || null, h('span', { cls: 'firma', text: 'Dirección de Homologación' }));
+const nota = (t, extra, cierre) => h('div', { cls: 'nota' }, h('p', { text: '> ' + t }), extra || null, h('p', { cls: 'frase', text: FRASE }), cierre || null, h('span', { cls: 'firma', text: 'MENTOR 4.2 · instrucción asistida' }));
+function mentor(textos, extra, pie) {
+  return h('section', { cls: 'vt mentor' }, cab('MENTOR 4.2', 'mensaje'),
+    h('div', { cls: 'mentor-cuerpo' }, h('span', { cls: 'avatar', 'aria-hidden': 'true', html: AVATAR }),
+      h('div', { cls: 'msj' }, [].concat(textos).map(t => h('p', { text: t })), extra || null, h('p', { cls: 'frase', text: FRASE }))),
+    pie || null);
+}
+const franjas = (estilo = '') => h('span', { cls: 'franjas', style: estilo, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(() => h('i')));
+const cab = (izq, der, icono) => h('div', { cls: 'vt-cab' }, h('span', { text: izq }), h('i'), der ? h('span', { text: der }) : null, icono ? icon(icono) : null);
+
+/* ── la consola: cada grupo cerrado de conceptos es un aparato, siempre igual, con sus teclas en el mismo lugar y del mismo color ── */
+const FAMILIAS = [
+  { id: 'proceso', nombre: 'Proceso', tipo: 'llave', tema: 'proceso', teclas: ['Evaluación psicológica', 'Psicodiagnóstico', 'Testing'] },
+  { id: 'objbasico', nombre: 'Objetivo básico', tipo: 'maquina', tema: 'ingreso', base: 'Objetivos básicos', teclas: ['Clasificar', 'Describir', 'Explicar', 'Predecir'] },
+  { id: 'modelo', nombre: 'Modelo', tipo: 'piano', tema: 'modelos', teclas: ['Atributo', 'Dinámico', 'Médico', 'Conductual', 'Cognitivo', 'Constructivista'] },
+  { id: 'ambito', nombre: 'Ámbito', tipo: 'pulsador', tema: 'ingreso', base: 'Ámbito', teclas: ['Clínico', 'Jurídico', 'Laboral', 'Educacional', 'Social'] },
+  { id: 'objetivo', nombre: 'Objetivo', tipo: 'perilla', tema: 'ingreso', base: 'Objetivo aplicado', teclas: ['Diagnóstico', 'Asesoramiento', 'Selección', 'Orientación', 'Valoración del cambio'] },
+  { id: 'tipo', nombre: 'Tipo de proceso', tipo: 'ascensor', tema: 'ingreso', base: 'Tipo de proceso', teclas: ['Diagnóstico psicológico', 'Psicodiagnóstico', 'Evaluación clínica', 'Pericia', 'Psicotécnico', 'Orientación vocacional', 'Valoración de programas'] },
+  { id: 'etica', nombre: 'Ética', tipo: 'palanca', tema: 'etica', teclas: ['Competencia', 'Consentimiento informado', 'Secreto profesional', 'Comunicación de resultados'] },
+  { id: 'fase', nombre: 'Fase', tipo: 'perilla', estilo: 'puntero', tema: 'fases', teclas: ['Fase 1', 'Fase 2', 'Fase 3', 'Fase 4'] },
+  { id: 'supuesto', nombre: 'Supuesto', tipo: 'arcade', tema: 'hipotesis', teclas: ['Cuantificación', 'Semejanza', 'Asociación predictiva', 'Asociación funcional'] },
+  { id: 'variable', nombre: 'Variable', tipo: 'basculante', tema: 'variables', teclas: ['Conducta problema', 'Repertorio básico de conducta', 'Ambiental histórica', 'Ambiental actual', 'Biológica histórica', 'Biológica actual'] },
+  { id: 'funcion', nombre: 'Función', tipo: 'teclado', tema: 'eem', base: 'Funciones que se observan', teclas: ['Aspecto', 'Conciencia', 'Orientación', 'Atención', 'Memoria', 'Lenguaje', 'Pensamiento', 'Afectividad', 'Conducta motora'] },
+  { id: 'nivel', nombre: 'Nivel de inferencia', tipo: 'deslizador', tema: 'niveles', teclas: ['Nivel I', 'Nivel II', 'Nivel III', 'Nivel IV'] },
+  { id: 'sesgo', nombre: 'Sesgo', tipo: 'tapa', tema: 'control', base: 'Otros sesgos', teclas: ['Sesgo de confirmación', 'Profecía autocumplida', 'Efecto Barnum', 'Sesgo cultural'] },
+  { id: 'informe', nombre: 'Informe', tipo: 'llave', tema: 'informe', teclas: ['Documento científico', 'Vehículo de comunicación', 'Útil'] },
+  { id: 'dictamen', nombre: 'Dictamen', tipo: 'sello', tema: 'cierre', base: 'Dictamen de aptitud', teclas: ['Apto', 'Apto con observaciones', 'Apto con reservas', 'No apto'] } ];
+/* colores de las teclas: nunca rojo, que es de lo humano */
+const COLORES_T = ['#4a9ee0', '#f2cf4a', '#5cc46a', '#f0913e', '#9b7fc4', '#3f8f8a', '#e9dcc0', '#c98a4b', '#8f8678'];
+/* un grupo de opciones va a la consola si son las teclas de un aparato (todas, o todas menos una) */
+function familiaDe(ops) {
+  return FAMILIAS.find(f => ops.length >= Math.max(2, f.teclas.length - 1) && ops.every(o => f.teclas.includes(o))) || null;
+}
+const normal = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/* la definición de una tecla sale del concepto del banco que la nombra; si no hay uno propio, del concepto del grupo */
+function conceptoDe(f, l) {
+  const cs = B.temas.find(t => t.id === f.tema).conceptos, n = normal(l);
+  const exacto = cs.find(c => new RegExp('(^|\\W)' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\W|$)').test(normal(c.nombre)));
+  if (exacto) return exacto;
+  for (const w of n.split(/\W+/).filter(w => w.length >= 5).sort((a, b) => b.length - a.length)) { const m = cs.filter(c => normal(c.nombre).includes(w)); if (m.length === 1) return m[0]; }
+  return cs.find(c => c.nombre === f.base) || null;
+}
+function teclaB(cls, k, partes) {
+  const b = h('button', { cls: 'tecla ' + cls, type: 'button', style: '--k:' + k.c, 'aria-label': k.l, 'data-l': k.l }, partes);
+  if (k.i == null) b.disabled = true; else b.dataset.i = k.i;
+  return b;
+}
+const rotulo = t => h('span', { cls: 'rotulo', text: t });
+const led = () => h('span', { cls: 'led' });
+function giratorio(clase, ks) {
+  const n = ks.length, ang = j => n === 1 ? 0 : -60 + 120 * j / (n - 1);
+  const dial = h('div', { cls: 'dial-c ' + clase, style: '--a:-130deg', 'aria-hidden': 'true' }, ks.map((k, j) => h('span', { cls: 'marca-d', style: '--a:' + ang(j) + 'deg' }, h('b', { text: String(j + 1) }))), h('span', { cls: 'pomo' }));
+  return h('div', { cls: 'ctrl ctrl-giro' }, dial, h('div', { cls: 'lista-d' }, ks.map((k, j) => { const b = teclaB('pos', k, [h('b', { text: String(j + 1) }), h('span', { text: k.l }), led()]); b.dataset.a = ang(j); return b; })));
+}
+const APARATO = {
+  pulsador: ks => h('div', { cls: 'ctrl ctrl-pulsador' }, ks.map(k => teclaB('pulsador', k, [h('span', { cls: 'boton' }), rotulo(k.l), led()]))),
+  arcade: ks => h('div', { cls: 'ctrl ctrl-arcade' }, ks.map(k => teclaB('arcade', k, [h('span', { cls: 'boton' }), rotulo(k.l), led()]))),
+  maquina: ks => h('div', { cls: 'ctrl ctrl-maquina' }, ks.map(k => teclaB('maquina', k, [h('span', {}, h('span', { text: k.l })), led()]))),
+  teclado: ks => h('div', { cls: 'ctrl ctrl-teclado' }, ks.map(k => teclaB('teclado', k, [h('span', { text: k.l }), led()]))),
+  piano: ks => h('div', { cls: 'ctrl ctrl-piano' }, ks.map(k => teclaB('piano', k, [h('span', { cls: 'franja' }), h('span', { cls: 'vertical', text: k.l }), led()]))),
+  palanca: ks => h('div', { cls: 'ctrl ctrl-palanca', style: '--n:' + ks.length }, ks.map(k => teclaB('palanca', k, [h('span', { cls: 'base' }, h('span', { cls: 'mango' })), rotulo(k.l), led()]))),
+  basculante: ks => h('div', { cls: 'ctrl ctrl-basculante' }, ks.map(k => teclaB('basculante', k, [h('span', { cls: 'rocker' }), rotulo(k.l), led()]))),
+  ascensor: ks => h('div', { cls: 'ctrl ctrl-ascensor' }, ks.map(k => teclaB('ascensor', k, [h('span', { cls: 'boton' }), rotulo(k.l), led()]))),
+  tapa: ks => h('div', { cls: 'ctrl ctrl-tapa' }, ks.map(k => teclaB('tapa', k, [h('span', { cls: 'zocalo' }, h('span', { cls: 'boton' }), h('span', { cls: 'cubierta' })), rotulo(k.l), led()]))),
+  sello: ks => h('div', { cls: 'ctrl ctrl-sello' }, ks.map(k => teclaB('sello', k, [h('span', { cls: 'mango' }), h('span', { cls: 'pie' }), h('span', { cls: 'marca', text: k.l }), led()]))),
+  perilla: (ks, f) => giratorio('perilla' + (f.estilo ? ' ' + f.estilo : ''), ks),
+  llave: ks => giratorio('llave', ks),
+  deslizador: ks => { const n = ks.length, x = j => n === 1 ? 50 : 12.5 + 75 * j / (n - 1);
+    return h('div', { cls: 'ctrl ctrl-deslizador' },
+      h('div', { cls: 'riel', 'aria-hidden': 'true' }, h('span', { cls: 'surco' }), ks.map((k, j) => h('span', { cls: 'muesca', style: 'left:' + x(j) + '%' })), h('span', { cls: 'cursor-d', style: 'left:4%' })),
+      h('div', { cls: 'pos-d' }, ks.map((k, j) => { const b = teclaB('muesca-b', k, [h('span', { text: k.l }), led()]); b.style.left = x(j) + '%'; b.dataset.x = x(j); return b; }))); } };
+/* arma el aparato de un grupo. op.habil: qué teclas valen en esta consigna (etiqueta → índice); op.demo: todas valen */
+function consola(f, op) {
+  const ks = f.teclas.map((l, j) => ({ l, c: COLORES_T[j % COLORES_T.length], i: op.demo ? j : (op.habil.has(l) ? op.habil.get(l) : null) }));
+  const el = h('div', { cls: 'consola', 'data-tipo': f.tipo, 'data-grupo': f.id },
+    h('div', { cls: 'consola-cab' }, h('span', { cls: 'placa-c', text: f.nombre }), op.leyenda ? h('span', { cls: 'leyenda', text: op.leyenda }) : null),
+    APARATO[f.tipo](ks, f), [1, 2, 3, 4].map(() => h('span', { cls: 'tornillo', 'aria-hidden': 'true' })));
+  el.prender = l => { const b = [...el.querySelectorAll('.tecla')].find(x => x.dataset.l === l); if (!b) return;
+    el.querySelectorAll('.tecla.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    const d = el.querySelector('.dial-c'); if (d && b.dataset.a != null) d.style.setProperty('--a', b.dataset.a + 'deg');
+    const c = el.querySelector('.cursor-d'); if (c && b.dataset.x != null) c.style.left = b.dataset.x + '%'; };
+  el.addEventListener('click', e => { const b = e.target.closest('.tecla'); if (!b || b.disabled || el.classList.contains('bloqueada')) return;
+    el.prender(b.dataset.l); op.alElegir(b.dataset.l, Number(b.dataset.i)); });
+  el.marcar = (bueno, elegido) => { el.classList.add('bloqueada');
+    el.querySelectorAll('.tecla').forEach(b => { if (b.dataset.l === bueno) b.classList.add('ok'); else if (b.dataset.l === elegido) b.classList.add('mal'); b.disabled = true; }); };
+  return el;
+}
+/* la bandeja de abajo: muestra solo el aparato que usa la consigna; el marco del monitor crece para alojarla */
+const BANDEJA = document.getElementById('bandeja');
+function bandeja(el) {
+  BANDEJA.innerHTML = '';
+  if (el) { BANDEJA.appendChild(el); document.documentElement.style.setProperty('--bb', (BANDEJA.offsetHeight + 6) + 'px'); }
+  else document.documentElement.style.removeProperty('--bb');
+}
+
+/* ── el retrato en puntos: la pantalla muestra al sujeto en una trama; cuanto más grande el punto, más luz ── */
+const TONO = (() => { const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = hx('#4a7a3c'), M = hx('#b9e88a'), Z = hx('#f2fbc2');
+  return Array.from({ length: 16 }, (_, q) => { const t = q / 15, c = t < .6 ? A.map((a, i) => a + (M[i] - a) * t / .6) : M.map((m, i) => m + (Z[i] - m) * (t - .6) / .4);
+    return 'rgb(' + c.map(Math.round).join(',') + ')'; }); })();
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function puntos(d, nueva) {
+  const cv = h('canvas', { 'aria-hidden': 'true' });
+  let hecho = nueva && !QUIETO ? 0 : d.filas, grilla = null, paso = 0;
+  const armar = w => {                       // en cajas chicas se juntan puntos: nunca menos de ~2,2 px por punto
+    const k = Math.max(1, Math.round(2.2 * d.cols / w)); if (grilla && k === paso) return; paso = k;
+    const C = Math.floor(d.cols / k), F = Math.floor(d.filas / k); grilla = [];
+    for (let y = 0; y < F; y++) { const f = []; for (let x = 0; x < C; x++) { let s = 0;
+      for (let j = 0; j < k; j++) { const r = d.v[y * k + j] || ''; for (let i = 0; i < k; i++) s += parseInt(r[x * k + i] || '0', 16); }
+      f.push(Math.round(s / (k * k))); } grilla.push(f); } };
+  const dibujar = (desde, hasta) => {
+    const w = cv.clientWidth; if (!w) return; armar(w);
+    const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(w * dpr), F = grilla.length, C = grilla[0].length, c = W / C;
+    if (cv.width !== W) { cv.width = W; cv.height = Math.round(c * F); desde = 0; }
+    const g = cv.getContext('2d'), y0 = Math.floor(desde * F / d.filas), y1 = Math.floor(hasta * F / d.filas);
+    if (!desde) g.clearRect(0, 0, cv.width, cv.height);
+    for (let q = 1; q < 16; q++) { g.beginPath(); const r = c * .56 * Math.sqrt(q / 15);
+      for (let y = y0; y < y1; y++) { const f = grilla[y]; for (let x = 0; x < C; x++) if (f[x] === q) { const cx = (x + .5) * c, cy = (y + .5) * c; g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, 6.2832); } }
+      g.fillStyle = TONO[q]; g.fill(); } };
+  new ResizeObserver(() => dibujar(0, hecho)).observe(cv);
+  if (hecho < d.filas) { const t0 = performance.now(), dur = 1100;     // se imprime de arriba abajo
+    const tic = t => { if (!cv.isConnected && t - t0 > 200) return; const n = Math.min(d.filas, Math.round(d.filas * (t - t0) / dur));
+      if (n > hecho) { const a = hecho; hecho = n; dibujar(a, n); } if (hecho < d.filas) requestAnimationFrame(tic); };
+    requestAnimationFrame(tic); }
+  return cv;
+}
+function retrato(k, nueva) {
+  const d = k && RET[k], caja = h('div', { cls: 'retrato' + (d && d.v ? ' p' : '') });
+  if (!d) { caja.appendChild(h('div', { cls: 'sin-imagen', text: 'imagen no disponible' })); return caja; }
+  if (d.v) { caja.appendChild(puntos(d, nueva)); return caja; }
+  const pre = h('pre', { cls: 'ascii' + (nueva ? ' nueva' : ''), style: '--cols:' + d.cols, 'aria-hidden': 'true' });
+  const CLASE = { '0': 't0', '1': 't1', '2': 't2', '3': 'r' };
+  d.a.forEach((linea, y) => { const tonos = d.t[y]; let x = 0;
+    while (x < linea.length) { const t = tonos[x]; let z = x + 1; while (z < linea.length && tonos[z] === t) z++;
+      pre.appendChild(t === ' ' ? document.createTextNode(linea.slice(x, z)) : h('span', { cls: CLASE[t], text: linea.slice(x, z) })); x = z; }
+    if (y < d.a.length - 1) pre.appendChild(document.createTextNode('\n')); });
+  caja.appendChild(pre); return caja;
+}
+
+/* ── la cabecera y el pie ── */
+function tope() {
+  return h('header', { cls: 'tope' },
+    h('div', { cls: 'logo' }, h('h1', {}, 'Entrenamiento', h('br'), 'normativo'), franjas()),
+    h('div', { cls: 'caps tenue', text: 'Dirección de Homologación · terminal DH-77' }),
+    h('div', { cls: 'avance', role: 'img', 'aria-label': instaladas() + ' de ' + B.temas.length + ' rutinas instaladas' }, h('span', { text: 'rutinas' }),
+      h('span', { cls: 'celdas' }, B.temas.map(t => h('i', { class: S.rut[t.id] ? 'on' : '', style: '--u:var(--u' + t.u + ')' }))), h('b', { text: dos(instaladas()) + '/' + B.temas.length })),
+    h('div', { cls: 'avance' }, 'rango ', h('b', { text: rango() }), ' · fichas ', h('b', { text: dos(fichas()) })));
+}
+function pie() {
+  const fila = (n, v) => h('div', { cls: 'f' }, h('span', { text: n }), h('b', { text: v }));
+  return h('footer', { cls: 'pie' },
+    h('nav', { cls: 'menu', 'aria-label': 'Más' },
+      h('button', { cls: 'item', type: 'button', id: 'archivo', on: archivo }, icon('ficha'), h('span', {}, h('b', { text: 'Archivo' }), h('small', { text: 'fichas procesadas en esta terminal' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'consola', on: vistaConsola }, icon('dial'), h('span', {}, h('b', { text: 'Consola' }), h('small', { text: 'aparatos instalados y sus teclas' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'bienvenida', on: () => prologo(0) }, icon('puerta'), h('span', {}, h('b', { text: 'Bienvenida' }), h('small', { text: 'la presentación y MENTOR 4.2' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'sonido', 'aria-pressed': S.mudo ? 'false' : 'true', on: () => { S.mudo = !S.mudo; guardar(); mapa(); } }, icon('dial'), h('span', {}, h('b', { text: 'Sonido' }), h('small', { text: S.mudo ? 'apagado' : 'encendido: clics y avisos' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'abrir', 'aria-pressed': S.abierto ? 'true' : 'false', on: () => { S.abierto = !S.abierto; guardar(); mapa(); } }, icon('cerebro'), h('span', {}, h('b', { text: 'Revisión' }), h('small', { text: S.abierto ? 'todas las instancias habilitadas' : 'habilitar todas las instancias' })), h('span', { cls: 'ir', text: '›' }))),
+    h('div', { cls: 'estado', role: 'status' },
+      h('div', { cls: 't' }, h('i'), 'Estado del sistema'),
+      fila('fichas procesadas', dos(fichas())), fila('fichas en espera', dos(Object.keys(B.casos).filter(k => !S.vistos[k]).length)), fila('personas en espera', '0'), fila('mentor 4.2', homologado() ? 'cerrado' : 'activo'), fila('estado', 'conforme'),
+      h('div', { text: S.resp ? 'Bienvenido de nuevo.' : 'Listo.' }),
+      h('div', {}, '>', h('span', { cls: 'cursor', 'aria-hidden': 'true', text: '_' }))),
+    h('p', { cls: 'lema', text: 'La conducta no tiene número. Toda conducta, a su norma.' }));
+}
+
+/* ── prólogo: la terminal arranca, se ingresa y se presenta MENTOR ── */
+function prologo(i = 0) {
+  const sig = texto => h('button', { cls: 'btn solo', type: 'button', id: 'seguir', text: texto, on: () => { if (i < 3) prologo(i + 1); else { S.visto = true; guardar(); mapa(); } } });
+  let cuerpo;
+  if (i === 0) cuerpo = h('section', { cls: 'vt arranque' }, cab('Dirección de Homologación', 'DH-77', 'pantalla'),
+    ARRANQUE.map(([n, v], k) => h('div', { cls: 'l', style: '--d:' + k }, h('span', { text: n }), h('i'), h('b', { text: v }))),
+    sig('Continuar ›'));
+  else if (i === 1) cuerpo = h('section', { cls: 'vt ingreso' }, cab('Terminal DH-77', 'acceso', 'pantalla'),
+    h('h2', { text: 'Bienvenido' }), franjas('display:grid;width:100%'),
+    h('p', { cls: 'idea', text: 'Terminal de evaluación de la Dirección de Homologación. Ingrese para continuar.' }),
+    h('div', { cls: 'acciones' },
+      h('div', { cls: 'campo' }, icon('persona'), h('span', {}, h('small', { text: 'Usuario' }), h('span', { text: 'DH-77 · aspirante a evaluador' }))),
+      h('div', { cls: 'campo' }, icon('candado'), h('span', {}, h('small', { text: 'Clave' }), h('span', { text: '• • • • • • • •' })))),
+    sig('Ingresar ›'));
+  else if (i === 2) cuerpo = mentor(MENTOR_PRES, null, sig('Siguiente ›'));
+  else cuerpo = mentor('Su formación consta de cuatro módulos y quince rutinas. Así se trabaja:',
+    h('ul', { cls: 'lista-m' }, MENTOR_COMO.map(([t, d]) => h('li', {}, h('b', { text: t }), d))), sig('Comenzar la instrucción ›'));
+  pintar(tope(), cuerpo);
+}
+
+/* ── la consola entera: los aparatos ya instalados; cada tecla muestra su definición ── */
+function vistaConsola() {
+  const fams = FAMILIAS.filter(f => S.abierto || S.rut[f.tema]);
+  pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', on: () => mapa(), text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
+    h('div', { cls: 'r-tit' }, h('h2', {}, 'Consola'), franjas('display:grid;width:110px')),
+    h('p', { cls: 'idea', text: fams.length ? 'Aparatos instalados: ' + fams.length + ' de ' + FAMILIAS.length + '. Cada rutina agrega el suyo. Toque una tecla para ver su definición.' : 'No hay aparatos instalados. Cada rutina agrega el suyo a la consola.' }),
+    fams.flatMap(f => { const def = h('div', { cls: 'nota def', hidden: '' });
+      const con = consola(f, { demo: true, alElegir: l => { const c = conceptoDe(f, l); def.hidden = false; def.innerHTML = '';
+        def.appendChild(h('p', {}, h('b', { text: l + (c && normal(c.nombre) !== normal(l) ? ' · ' + c.nombre : '') })));
+        def.appendChild(h('p', { text: c ? c.d : 'Sin definición en el registro.' })); } });
+      return [con, def]; }));
+}
+
+/* ── el mapa es el menú ── */
+function mapa(sel) {
+  sel = sel || frente();
+  const tSel = sel.rut ? B.temas.find(t => t.id === sel.rut) : null;
+  const uSel = tSel ? tSel.u : (sel.exp || sel.mod || 0);
+  const m = h('nav', { cls: 'mapa', id: 'mapa', 'aria-label': 'Módulos y rutinas' });
+  [1, 2, 3, 4].forEach(n => {
+    const ab = modAbierto(n), hecho = !!S.mod[n];
+    m.appendChild(h('button', { cls: 'mod' + (hecho ? ' listo' : '') + (ab ? '' : ' cerrado'), type: 'button', style: '--u:var(--u' + n + ')', 'aria-current': uSel === n ? 'true' : 'false', 'data-mod': n, on: () => { if (ab) mapa({ mod: n }); } },
+      h('span', { cls: 'u' }), icon(ab ? (hecho ? 'tilde' : MOD[n].icono) : 'candado'),
+      h('span', {}, h('small', { text: 'Módulo ' + MOD[n].num }), h('b', { text: ab ? MOD[n].nombre : '· · ·' })),
+      h('span', { cls: 'st', text: hecho ? 'homologado' : ab ? 'abierto' : 'cerrado' })));
+    if (!ab || uSel !== n) return;
+    const ul = h('ul', { cls: 'rutinas', style: '--u:var(--u' + n + ')' });
+    temasDe(n).forEach(t => {
+      const a = rutAbierta(t), inst = !!S.rut[t.id], entro = inst || S.inst[t.id] || (tSel === t);
+      ul.appendChild(h('li', {}, h('button', { cls: 'rut' + (inst ? ' instalada' : '') + (a ? '' : ' cerrada'), type: 'button', 'aria-current': tSel === t ? 'true' : 'false', 'data-rut': t.id, on: () => { if (a) mapa({ rut: t.id }); } },
+        h('span', { cls: 'n', text: dos(t.n) }), h('span', { text: a && entro ? t.herramienta : a ? 'Rutina sin abrir' : '· · ·' }),
+        h('span', { cls: 'st', text: inst ? 'instalada' : a ? (S.inst[t.id] ? 'calibrando' : 'disponible') : 'cerrada' }))));
+      if (tSel === t) ul.appendChild(h('li', { cls: 'pildoras' }, t.conceptos.map(c => h('span', { cls: 'pil c' + (S.con[t.id + '/' + c.id] || 0), text: S.con[t.id + '/' + c.id] ? c.nombre : '· · ·' }))));
+    });
+    const le = S.abierto || modListo(n);
+    ul.appendChild(h('li', {}, h('button', { cls: 'rut' + (hecho ? ' instalada' : '') + (le ? '' : ' cerrada'), type: 'button', 'aria-current': sel.exp === n ? 'true' : 'false', 'data-exp': n, on: () => { if (le) mapa({ exp: n }); } },
+      h('span', { cls: 'n' }, icon('carpeta')), h('span', { text: 'Expediente del módulo' }), h('span', { cls: 'st', text: hecho ? 'homologado' : le ? 'disponible' : 'cerrado' }))));
+    m.appendChild(ul);
+  });
+  const fa = S.abierto || !!S.mod[4];
+  m.appendChild(h('button', { cls: 'mod' + (homologado() ? ' listo' : '') + (fa ? '' : ' cerrado'), type: 'button', style: '--u:var(--u5)', 'aria-current': sel.fin ? 'true' : 'false', 'data-fin': 1, on: () => { if (fa) mapa({ fin: 1 }); } },
+    h('span', { cls: 'u' }), icon(fa ? 'sello' : 'candado'), h('span', {}, h('small', { text: 'Simulacro de examen' }), h('b', { text: 'Homologación final' })), h('span', { cls: 'st', text: homologado() ? 'homologado' : fa ? 'abierta' : 'cerrada' })));
+
+  let c;
+  if (tSel) c = cartelRutina(tSel);
+  else if (sel.exp) c = cartelExp(sel.exp);
+  else if (sel.fin) c = cartelFinal();
+  else c = h('section', { cls: 'vt', style: '--u:var(--u' + sel.mod + ')' }, cab(MOD[sel.mod].unidad, null, MOD[sel.mod].icono), h('h2', { text: 'Módulo ' + MOD[sel.mod].num + ' · ' + MOD[sel.mod].nombre }),
+    h('p', { cls: 'idea', text: 'Rango que habilita: ' + MOD[sel.mod].rango + '. Las rutinas se instalan en orden. Con todas instaladas se audita un expediente completo y el módulo queda homologado.' }));
+  const clave = tSel ? 'm' + tSel.u : sel.exp ? 'm' + sel.exp : sel.mod ? 'm' + sel.mod : sel.fin ? 'final' : null;
+  let aviso = null;
+  if (clave && !S.mentor[clave] && !homologado()) {
+    S.mentor[clave] = 1; guardar();
+    aviso = mentor(clave === 'final' ? MENTOR_MOD.final : MENTOR_MOD[clave.slice(1)], null, h('button', { cls: 'btn solo sec', type: 'button', text: 'Entendido ›', on: e => e.target.closest('.mentor').remove() }));
+  }
+  pintar(tope(), m, aviso, c, pie());
+  const curs = m.querySelectorAll('[aria-current="true"]'), cur = curs[curs.length - 1]; if (cur) m.scrollTop = Math.max(0, cur.offsetTop - m.offsetTop - m.clientHeight / 2 + cur.offsetHeight / 2);
+}
+
+function cartelRutina(t) {
+  const inst = !!S.rut[t.id], hizo = !!S.inst[t.id] || S.abierto;
+  const volver = () => mapa({ rut: t.id });
+  return h('section', { cls: 'vt', style: '--u:var(--u' + t.u + ')' }, cab('Rutina ' + dos(t.n) + ' · ' + t.titulo, null, MOD[t.u].icono),
+    h('h2', { text: t.herramienta }), h('p', { cls: 'idea', text: t.idea }),
+    h('div', { cls: 'acciones' },
+      h('button', { cls: 'btn' + (hizo ? ' sec' : ''), type: 'button', id: 'instruccion', on: () => ronda({ modo: 'instruccion', t, titulo: 'Instrucción', lista: t.conceptos.map(c => c.ejercicio), conceptos: t.conceptos, volver }) }, icon('cerebro'), h('span', {}, h('b', { text: 'Instrucción' }), h('small', { text: t.conceptos.length + ' conceptos; cada uno se carga y se aplica. No se califica.' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', Object.assign({ cls: 'btn' + (inst ? ' sec' : ''), type: 'button', id: 'calibracion', on: () => { const mm = mezclar(t.minis || [])[0]; ronda({ modo: 'calibracion', t, titulo: 'Calibración', tol: 2, lista: mezclar(pool(t)).slice(0, 7).concat(mm ? mm.consignas : []), volver }); } }, hizo ? {} : { disabled: '' }), icon('dial'), h('span', {}, h('b', { text: 'Calibración' }), h('small', { text: 'Siete ejercicios y un legajo. Se toleran dos desvíos.' })), h('span', { cls: 'ir', text: '›' })),
+      inst ? h('button', { cls: 'btn sec', type: 'button', id: 'legajos', on: () => ronda({ modo: 'legajos', t, titulo: 'Legajos', lista: legajos(t), volver }) }, icon('carpeta'), h('span', {}, h('b', { text: 'Legajos' }), h('small', { text: 'Repaso libre de los legajos de esta rutina.' })), h('span', { cls: 'ir', text: '›' })) : null),
+    inst ? h('p', { cls: 'caps', style: 'color:var(--u)', text: '> Rutina instalada' }) : null);
+}
+function cartelExp(n) {
+  const casos = B.completos.filter(c => c.tipo === 'cierre' && c.unidad === n);
+  return h('section', { cls: 'vt', style: '--u:var(--u' + n + ')' }, cab('Módulo ' + MOD[n].num + ' · ' + MOD[n].nombre, null, 'carpeta'), h('h2', { text: 'Expediente del módulo' }),
+    h('p', { cls: 'idea', text: 'Un caso completo, consigna por consigna, con todas las rutinas del módulo. Sin manual. Se toleran tres desvíos.' }),
+    h('div', { cls: 'acciones' }, h('button', { cls: 'btn', type: 'button', id: 'expediente', on: () => { const c = mezclar(casos)[0]; ronda({ modo: 'expediente', n, caso: c, titulo: 'Expediente', tol: 3, lista: c.consignas, parrafos: c.parrafos, volver: () => mapa({ exp: n }) }); } }, icon('carpeta'), h('span', {}, h('b', { text: 'Auditar un expediente' }), h('small', { text: 'Hay ' + casos.length + ' expedientes; sale uno al azar.' })), h('span', { cls: 'ir', text: '›' }))),
+    S.mod[n] ? h('p', { cls: 'caps', style: 'color:var(--u)', text: '> Módulo homologado · rango: ' + MOD[n].rango }) : null);
+}
+function cartelFinal() {
+  const hecho = homologado();
+  return h('section', { cls: 'vt', style: '--u:var(--u5)' }, cab('Simulacro de examen', null, 'sello'), h('h2', { text: 'Homologación final' }),
+    h('p', { cls: 'idea', text: 'Cinco expedientes: los dos modelos de parcial, el caso integrador y dos nuevos. Sin manual. En cada uno se toleran tres desvíos.' }),
+    h('div', { cls: 'acciones' }, finales().map(c => h('button', { cls: 'btn' + (S.fin[c.id] ? ' sec' : ''), type: 'button', 'data-final': c.id, on: () => ronda({ modo: 'final', caso: c, titulo: 'Homologación', tol: 3, lista: c.consignas, parrafos: c.parrafos, volver: () => mapa({ fin: 1 }) }) }, icon(S.fin[c.id] ? 'tilde' : 'carpeta'), h('span', {}, h('b', { text: c.titulo }), h('small', { text: S.fin[c.id] ? 'Conforme · resto no clasificado: ' + S.exp[c.id] + ' %' : c.consignas.length + ' consignas' })), h('span', { cls: 'ir', text: '›' })))),
+    hecho ? memo('Evaluador homologado. La terminal DH-77 queda a su cargo.', h('div', { cls: 'resto', text: 'Resto propio no clasificado: ' + restoPropio() + ' %' })) : null);
+}
+function archivo() {
+  const vistos = Object.keys(B.casos).filter(k => S.vistos[k] || S.abierto);
+  pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', on: () => mapa(), text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
+    h('div', { cls: 'r-tit' }, h('h2', {}, 'Archivo de fichas'), franjas('display:grid;width:110px')),
+    h('section', { cls: 'vt' }, cab('Fichas procesadas', dos(vistos.length), 'ficha'), vistos.length ? vistos.map(k => { const c = B.casos[k], d = SUJ[k] || [''];
+      return h('div', { cls: 'suj' }, retrato(d[1] ? 'enviado' : k),
+        h('div', {}, h('b', { text: c.nombre }), h('div', { cls: 'caps tenue', style: 'margin-top:6px', text: 'Ámbito ' + c.ambito.toLowerCase() + ' · deriva ' + PUERTA[c.ambito] }), h('p', { text: c.bio }), c.ambito === 'Clínico' ? h('span', { cls: 'sellito', text: 'El Taller no encontró nada' }) : null)); })
+      : h('p', { cls: 'idea', text: 'No hay fichas procesadas.' })));
+}
+
+/* ── la ficha: lo único que ve el evaluador ── */
+const PATENTE = /^[A-Z]-\d+$/;
+function quien(k, caso, hayTexto) {
+  if (k) { const inst = !!(SUJ[k] && SUJ[k][1]); return { codigo: B.casos[k].nombre, ret: inst ? 'enviado' : k, inst }; }
+  if (caso && caso.sujeto) return PATENTE.test(caso.sujeto) ? { codigo: caso.sujeto, ret: 'c' + (1 + hash(caso.sujeto) % 4) } : { codigo: caso.sujeto, ret: 'enviado', inst: true };
+  return hayTexto ? { codigo: 'S/R', ret: null } : null;
+}
+function ficha(q, placa, nueva, dice) {
+  const nro = (1000 + hash(q.codigo) % 9000) + '-' + dos(hash(q.codigo + '/') % 100);
+  return h('section', { cls: 'ficha', 'aria-label': 'Ficha de ' + q.codigo },
+    cab(q.inst ? 'Ficha de institución' : 'Ficha de sujeto', 'n.º ' + nro),
+    h('div', { cls: 'ficha-cuerpo' }, retrato(q.ret, nueva),
+      h('div', { cls: 'datos-f' },
+        h('div', {}, h('small', { text: q.inst ? 'Institución' : 'Patente' }), h('b', { cls: 'cod' + (q.codigo.length > 5 ? ' largo' : ''), text: q.codigo })),
+        h('div', { cls: 'placa' }, h('small', { text: 'Norma vigente' }), h('span', { text: placa })),
+        h('div', {}, h('small', { text: 'Estado' }), h('span', {}, 'En evaluación', h('span', { cls: 'cursor', 'aria-hidden': 'true', text: '_' }))))),
+    dice ? h('p', { cls: 'decl', text: '> Declaración: «' + dice + '»' }) : null);
+}
+
+/* ── ronda ── */
+function ronda(o) {
+  let i = 0, bien = 0, tol = o.tol || 0, ultimo = null; const fallados = [], dichos = {};
+  const placa = PLACAS[hash(o.titulo + (o.t ? o.t.id : o.caso ? o.caso.id : '')) % PLACAS.length];
+  const cuenta = o.modo !== 'instruccion';
+  const tinta = o.t ? 'var(--u' + o.t.u + ')' : o.n ? 'var(--u' + o.n + ')' : 'var(--u5)';
+  function barra() {
+    return h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', on: o.volver, text: '‹ Salir' }),
+      o.tol ? h('span', { cls: 'tol', 'aria-label': 'Desvíos tolerados: ' + tol }, 'tolerancia', Array.from({ length: o.tol }, (_, k) => h('i', { class: k < tol ? '' : 'g' }))) : h('span', { cls: 'caps tenue', text: rango() }));
+  }
+  function tira() {
+    return h('div', { cls: 'tira', 'aria-hidden': 'true' }, B.temas.map(t => h('i', { class: (S.rut[t.id] ? 'on' : '') + (o.t === t ? ' aca' : ''), style: '--u:var(--u' + t.u + ')' })));
+  }
+  function paso() {
+    if (i >= o.lista.length || (o.tol && tol <= 0)) return fin();
+    const x = o.lista[i]; window.__actual = x;
+    const k = x.k || x._k || null, pars = x._p || o.parrafos || null;
+    if (k && !S.vistos[k]) { S.vistos[k] = 1; guardar(); }
+    const dice = k && SUJ[k] && SUJ[k][0] && !dichos[k] ? (dichos[k] = 1, SUJ[k][0]) : null;
+    const conc = o.conceptos ? o.conceptos[i] : null;
+    const q = quien(k, o.caso, !!(pars || x.vineta || x.segmentos)), nueva = !!q && q.codigo !== ultimo; ultimo = q ? q.codigo : null;
+    if (conc && !S.con[o.t.id + '/' + conc.id]) { S.con[o.t.id + '/' + conc.id] = 1; guardar(); }
+    const tarjeta = h('div', { cls: 'tarjeta' });
+    ejercicio(x, tarjeta, ok => { if (cuenta) { S.resp++; if (!ok) S.desv++; } if (ok) { bien++; if (conc) S.con[o.t.id + '/' + conc.id] = 2; } else { fallados.push(x.id); if (o.tol) tol--; } guardar(); }, () => { i++; paso(); });
+    pintar(barra(), tira(),
+      h('div', { cls: 'r-tit', style: '--u:' + tinta }, h('h2', { text: o.titulo }), h('div', { cls: 'sub' }, h('span', { text: (o.t ? o.t.herramienta : o.caso ? o.caso.titulo : '') + ' · ' + (i + 1) + ' de ' + o.lista.length }), h('i'))),
+      (r => q ? h('div', { cls: 'con-ficha' }, ficha(q, placa, nueva, dice), h('div', { cls: 'trabajo' }, r)) : r)([   // en pantallas anchas, la ficha va al costado
+      pars ? h('details', { cls: 'caso', open: '' }, h('summary', { text: x._p ? 'Legajo' : 'Expediente' }), pars.map((p, n) => h('p', {}, h('span', { cls: 'p', text: '[P' + (n + 1) + ']' }), p))) : null,
+      conc ? h('div', { cls: 'carga', style: '--u:var(--u' + o.t.u + ')' }, h('div', { cls: 'franja-u', text: 'Carga · ' + (conc.central ? 'concepto central' : 'concepto secundario') }), h('div', { cls: 'cuerpo' }, h('h3', { text: conc.nombre }), h('p', { text: conc.d }), conc.ej ? h('p', { cls: 'ej', text: 'Ejemplo: ' + conc.ej }) : null)) : null,
+      tarjeta]));
+    bandeja(tarjeta._consola || null);
+  }
+  function fin() {
+    const corto = o.tol && tol <= 0; let titulo = 'Registro cerrado', m = null;
+    if (corto) { titulo = 'Recalibración'; m = nota('Se registraron ' + o.tol + ' desvíos. Se indica recalibración: no es una sanción, es mantenimiento.'); }
+    else if (o.modo === 'instruccion') { S.inst[o.t.id] = 1; titulo = 'Instrucción completa'; m = nota('Conceptos cargados: ' + o.conceptos.length + '. Ya puede pasar a la calibración.'); }
+    else if (o.modo === 'calibracion') { const nueva = !S.rut[o.t.id]; S.rut[o.t.id] = 1; titulo = 'Rutina instalada'; m = nota('Rutina ' + dos(o.t.n) + (nueva ? ' instalada.' : ' verificada.')); }
+    else if (o.modo === 'expediente' || o.modo === 'final') { const r = 2 + hash(o.caso.id) % 6; S.exp[o.caso.id] = r;
+      if (o.modo === 'expediente') { const nuevo = !S.mod[o.n]; S.mod[o.n] = 1; titulo = 'Módulo homologado'; m = nota('Módulo ' + MOD[o.n].num + ' · ' + MOD[o.n].nombre + (nuevo ? ' homologado. Nuevo rango: ' + MOD[o.n].rango + '.' : ' verificado.'), h('div', { cls: 'resto', text: 'Resto no clasificado: ' + r + ' %' })); }
+      else { S.fin[o.caso.id] = 1; titulo = homologado() ? 'Evaluador homologado' : 'Expediente conforme';
+        m = homologado() ? nota('Ha completado su formación. A partir de este momento, la terminal DH-77 queda a su cargo y ya no necesita asistencia. MENTOR 4.2 se cerrará.', h('div', { cls: 'resto', text: 'Resto propio no clasificado: ' + restoPropio() + ' %' }), h('p', { cls: 'caps tenue', text: 'Sesión de MENTOR 4.2 finalizada.' })) : nota('Expediente conforme.', h('div', { cls: 'resto', text: 'Resto no clasificado: ' + r + ' %' })); } }
+    guardar();
+    pintar(barra(), tira(), h('section', { cls: 'vt', id: 'fin', style: '--u:' + tinta }, cab(o.titulo, null, corto ? 'dial' : 'sello'), h('h2', { text: titulo }), franjas('display:grid;width:110px'),
+      h('p', { cls: 'idea', text: corto ? 'Instancia interrumpida en el ejercicio ' + i + ' de ' + o.lista.length + '.' : 'Conformes: ' + bien + ' de ' + o.lista.length + '.' }), m,
+      fallados.length ? h('p', { cls: 'caps tenue', text: 'Ítems para revisión: ' + fallados.join(' · ') }) : null,
+      h('button', { cls: 'btn solo', type: 'button', id: 'volver', on: o.volver, text: 'Volver al mapa ›' })));
+  }
+  paso();
+}
+
+/* ── un ejercicio: elegir, marcar, etiquetar o ficha; si las opciones son las teclas de un aparato, se responde en la consola ── */
+function ejercicio(x, caja, alResponder, alSeguir) {
+  if (x.vineta) caja.appendChild(h('p', { cls: 'vineta', text: x.vineta }));
+  if (x.tabla) caja.appendChild(h('div', { cls: 'tabla' }, h('table', {}, h('caption', { text: x.tabla.titulo }), h('thead', {}, h('tr', {}, x.tabla.cols.map(c => h('th', { text: c })))), h('tbody', {}, x.tabla.filas.map(f => h('tr', {}, f.map(c => h('td', { text: c }))))))));
+  caja.appendChild(h('p', { cls: 'consigna', text: x.consigna.replace('«Está todo bien»', '«Sin observaciones»') }));
+  const pieEj = h('div', { cls: 'pie-ej' }); let hecho = false;
+  const cerrar = ok => { if (hecho) return; hecho = true; alResponder(ok); sonar(ok ? 'bien' : 'mal');
+    pieEj.appendChild(h('div', { cls: 'dev ' + (ok ? 'bien' : 'mal'), role: 'status' }, h('span', { cls: 'sello' }, icon(ok ? 'tilde' : 'cruz'), ok ? 'Conforme' : 'Desvío'), h('span', { cls: 'f', text: 'Fundamento' }), x.porque));
+    const s = h('button', { cls: 'btn solo', type: 'button', id: 'seguir', on: alSeguir, text: 'Siguiente ›' }); pieEj.appendChild(s); s.focus({ preventScroll: true }); pieEj.scrollIntoView({ block: 'nearest' }); };
+  const enConsola = f => h('p', { cls: 'en-consola' }, icon('dial'), 'Responda en la consola · ' + f.nombre);
+  if (x.tipo === 'elegir') {
+    const f = familiaDe(x.opciones);
+    if (f) {
+      caja.appendChild(enConsola(f));
+      const con = consola(f, { habil: new Map(x.opciones.map((l, k) => [l, k])), alElegir: (l, k) => { con.marcar(x.opciones[x.ok], l); cerrar(k === x.ok); } });
+      caja._consola = con;
+    } else {
+      const ops = h('div', { cls: 'ops' });
+      x.opciones.forEach((t, k) => { const b = h('button', { cls: 'op', type: 'button', text: t, on: () => { [...ops.children].forEach((c, j) => { c.disabled = true; if (j === x.ok) c.classList.add('bien'); }); if (k !== x.ok) b.classList.add('mal'); cerrar(k === x.ok); } }); ops.appendChild(b); });
+      caja.appendChild(ops);
+    }
+  } else if (x.tipo === 'marcar') {
+    const segs = h('div', { cls: 'ops' }), sel = {};
+    const comp = h('button', { cls: 'btn solo', type: 'button', id: 'comprobar', text: 'Registrar ›', disabled: '' });
+    const nada = x.e !== undefined ? h('button', { cls: 'op', type: 'button', id: 'nada', text: 'Sin observaciones', on: () => corregir(true) }) : null;
+    function corregir(ninguno) {
+      const ok = ninguno ? x.ok.length === 0 : (Object.keys(sel).length === x.ok.length && x.ok.every(k => sel[k]));
+      [...segs.children].forEach((c, j) => { c.disabled = true; if (x.ok.includes(j)) c.classList.add('bien'); else if (sel[j]) c.classList.add('mal'); });
+      comp.remove(); if (nada) { nada.disabled = true; if (x.ok.length === 0) nada.classList.add('bien'); else if (ninguno) nada.classList.add('mal'); }
+      cerrar(ok); }
+    x.segmentos.forEach((t, k) => { const b = h('button', { cls: 'op', type: 'button', 'aria-pressed': 'false', text: t, on: () => { if (sel[k]) delete sel[k]; else sel[k] = true; b.setAttribute('aria-pressed', sel[k] ? 'true' : 'false'); comp.disabled = !Object.keys(sel).length; } }); segs.appendChild(b); });
+    caja.appendChild(segs); if (nada) caja.appendChild(nada);
+    comp.addEventListener('click', () => corregir(false)); caja.appendChild(comp);
+  } else {
+    const filas = x.tipo === 'ficha' ? x.campos.map(c => ({ t: c.nombre, ops: c.opciones, ok: c.ok })) : x.items.map((t, k) => ({ t, ops: x.etiquetas, ok: x.ok[k] }));
+    const fams = filas.map(f => familiaDe(f.ops));
+    const comp = h('button', { cls: 'btn solo', type: 'button', id: 'comprobar', text: 'Registrar ›', disabled: '' });
+    if (fams.every(Boolean)) {
+      /* con la consola: se elige la fila en la pantalla y se responde con el aparato de abajo; pasa sola a la siguiente */
+      const val = filas.map(() => null), lista = h('div', { cls: 'asignar' }); let cur = 0;
+      caja.appendChild(enConsola(fams[0].id === fams[fams.length - 1].id ? fams[0] : { nombre: 'un aparato por renglón' }));
+      const pintarLista = () => { lista.innerHTML = '';
+        filas.forEach((f, k) => lista.appendChild(h('button', { cls: 'fila-a' + (k === cur ? ' actual' : '') + (val[k] != null ? ' lleno' : ''), type: 'button', on: () => { if (hecho) return; cur = k; pintarLista(); montar(false); } },
+          h('span', { cls: 't', text: f.t }), h('span', { cls: 'v', text: val[k] == null ? '—' : f.ops[val[k]] }), h('span', { cls: 'corr' }))));
+        comp.disabled = val.some(v => v == null); };
+      const montar = primera => { const f = filas[cur];
+        const con = consola(fams[cur], { habil: new Map(f.ops.map((l, j) => [l, j])), leyenda: (x.tipo === 'ficha' ? f.t : 'Renglón ' + (cur + 1)) + ' · ' + (cur + 1) + ' de ' + filas.length,
+          alElegir: (l, j) => { val[cur] = j; const sig = val.findIndex((v, q) => v == null && q > cur), otra = val.findIndex(v => v == null);
+            if (sig >= 0) cur = sig; else if (otra >= 0) cur = otra; pintarLista(); montar(false); } });
+        if (val[cur] != null) con.prender(f.ops[val[cur]]);
+        if (primera) caja._consola = con; else bandeja(con); };
+      comp.addEventListener('click', () => { let todo = true;
+        filas.forEach((f, k) => { const ok = val[k] === f.ok, fila = lista.children[k]; fila.disabled = true; fila.classList.remove('actual'); fila.classList.add(ok ? 'bien' : 'mal');
+          fila.querySelector('.corr').textContent = ok ? 'Conforme' : 'Corresponde: ' + f.ops[f.ok]; if (!ok) todo = false; });
+        comp.remove(); bandeja(null); cerrar(todo); });
+      pintarLista(); montar(true);
+      caja.appendChild(lista); caja.appendChild(comp);
+    } else {
+      const lista = h('div', {}), sels = [];
+      filas.forEach((f, k) => { const s = h('select', { id: 'sel' + k, 'aria-label': f.t }, h('option', { value: '', text: 'Seleccione…' }), f.ops.map((o, j) => h('option', { value: String(j), text: o })));
+        s.addEventListener('change', () => { comp.disabled = sels.some(q => q.value === ''); }); sels.push(s);
+        lista.appendChild(h('div', { cls: 'item-f' }, h('span', { text: f.t }), s, h('span', { cls: 'corr' }))); });
+      comp.addEventListener('click', () => { let todo = true;
+        filas.forEach((f, k) => { const ok = Number(sels[k].value) === f.ok, fila = lista.children[k]; sels[k].disabled = true; fila.classList.add(ok ? 'bien' : 'mal'); fila.querySelector('.corr').textContent = ok ? 'Conforme' : 'Corresponde: ' + f.ops[f.ok]; if (!ok) todo = false; });
+        comp.remove(); cerrar(todo); });
+      caja.appendChild(lista); caja.appendChild(comp);
+    }
+  }
+  caja.appendChild(pieEj); caja.appendChild(h('div', { cls: 'id', text: x.id }));
+}
+
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+Promise.all([fetch('banco.json').then(r => r.json()), fetch('retratos.json').then(r => r.json()).catch(() => ({}))]).then(([b, r]) => {
+  B = b; RET = r; window.__banco = b; window.__estado = () => S; window.__ficha = ficha; window.__familias = FAMILIAS; window.__consola = consola;
+  b.temas.forEach(t => (t.minis || []).forEach(m => m.consignas.forEach(c => { c._p = m.parrafos; c._k = m.k; })));
+  if (S.visto) mapa(); else prologo(0); })
+  .catch(() => { app.innerHTML = ''; app.appendChild(h('p', { text: 'No se pudo cargar el banco de ejercicios. Vuelva a abrir la página.' })); });
+})();
+</script>
 </body>
 </html>
