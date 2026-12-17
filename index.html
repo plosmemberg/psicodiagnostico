@@ -333,6 +333,9 @@ main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl)
 .datos-f .cursor{display:inline}
 .decl{margin:10px 0 0;font-size:13.5px;color:var(--fosforo-2)}
 .con-ficha,.trabajo{display:flex;flex-direction:column;gap:14px}
+.caso-i .caso-txt{margin:0;padding:4px 16px 16px;font-size:17px;line-height:1.6;color:var(--fosforo)}
+.nota-paso{margin:2px 2px 0;color:var(--fosforo-2);font-size:14px}
+#avanzar{align-self:flex-start}
 @media (min-width:900px){main:has(.con-ficha){max-width:1040px}
   .con-ficha{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
   .con-ficha .ficha-cuerpo{display:flex;flex-direction:column-reverse;gap:12px}
@@ -784,11 +787,15 @@ function archivo() {
 
 /* ── la ficha: lo único que ve el evaluador ── */
 const PATENTE = /^[A-Z]-\d+$/;
-function quien(k, caso, hayTexto) {
+function quien(k, caso, hayTexto, texto) {
   if (k) { const inst = !!(SUJ[k] && SUJ[k][1]); return { codigo: B.casos[k].nombre, ret: inst ? 'enviado' : k, inst }; }
   if (caso && caso.sujeto) return PATENTE.test(caso.sujeto) ? { codigo: caso.sujeto, ret: 'c' + (1 + hash(caso.sujeto) % 4) } : { codigo: caso.sujeto, ret: 'enviado', inst: true };
+  const m = texto && (texto.replace(/Lic\.\s*[A-Z]-\d+/g, '').match(/\b[A-Z]-\d{1,2}\b/));   // el sujeto que nombra el texto
+  if (m) { const p = m[0], c = Object.keys(B.casos).find(x => B.casos[x].nombre === p); return c ? quien(c) : { codigo: p, ret: 'c' + (1 + hash(p) % 4) }; }
   return hayTexto ? { codigo: 'S/R', ret: null } : null;
 }
+const textoDe = s => typeof s === 'string' ? s : (s && (s.t || s.texto)) || '';
+const casoDe = x => x.vineta || (x.segmentos || x.items || []).map(textoDe).filter(Boolean).join(' ');
 function ficha(q, placa, nueva, dice) {
   const nro = (1000 + hash(q.codigo) % 9000) + '-' + dos(hash(q.codigo + '/') % 100);
   return h('section', { cls: 'ficha', 'aria-label': 'Ficha de ' + q.codigo },
@@ -796,7 +803,7 @@ function ficha(q, placa, nueva, dice) {
     h('div', { cls: 'ficha-cuerpo' }, retrato(q.ret, nueva),
       h('div', { cls: 'datos-f' },
         h('div', {}, h('small', { text: q.inst ? 'Institución' : 'Patente' }), h('b', { cls: 'cod' + (q.codigo.length > 5 ? ' largo' : ''), text: q.codigo })),
-        h('div', { cls: 'placa' }, h('small', { text: 'Norma vigente' }), h('span', { text: placa })),
+        placa ? h('div', { cls: 'placa' }, h('small', { text: 'Norma vigente' }), h('span', { text: placa })) : null,
         h('div', {}, h('small', { text: 'Estado' }), h('span', {}, 'En evaluación', h('span', { cls: 'cursor', 'aria-hidden': 'true', text: '_' }))))),
     dice ? h('p', { cls: 'decl', text: '> Declaración: «' + dice + '»' }) : null);
 }
@@ -814,6 +821,33 @@ function ronda(o) {
   function tira() {
     return h('div', { cls: 'tira', 'aria-hidden': 'true' }, B.temas.map(t => h('i', { class: (S.rut[t.id] ? 'on' : '') + (o.t === t ? ' aca' : ''), style: '--u:var(--u' + t.u + ')' })));
   }
+  let fase = 0;   // instrucción: 0 el concepto, 1 el caso, 2 la pregunta
+  function encabezado(etapa) {
+    return h('div', { cls: 'r-tit', style: '--u:' + tinta }, h('h2', { text: o.titulo }), h('div', { cls: 'sub' }, h('span', { text: (o.t ? o.t.herramienta : o.caso ? o.caso.titulo : '') + ' · ' + (i + 1) + ' de ' + o.lista.length + (etapa ? ' · ' + etapa : '') }), h('i')));
+  }
+  function avanzar(texto) {
+    return h('button', { cls: 'btn', type: 'button', id: 'avanzar', on: () => { fase++; paso(); window.scrollTo(0, 0); document.querySelector('main') && document.querySelector('main').scrollTo && document.querySelector('main').scrollTo(0, 0); } }, texto);
+  }
+  function pasoInstruccion(x, conc, q, nueva) {
+    const caso = casoDe(x);
+    if (fase === 1 && !caso) fase = 2;                // las preguntas sin caso van directo
+    if (fase === 2) return paso();
+    if (fase === 0) {
+      pintar(barra(), tira(), encabezado('El concepto'),
+        h('div', { cls: 'carga', style: '--u:var(--u' + o.t.u + ')' }, h('div', { cls: 'franja-u', text: 'Carga · ' + (conc.central ? 'concepto central' : 'concepto secundario') }),
+          h('div', { cls: 'cuerpo' }, h('h3', { text: conc.nombre }), h('p', { text: conc.d }))),
+        h('p', { cls: 'nota-paso', text: caso ? 'Leé el concepto. Después viene un caso y una pregunta, sin la definición a la vista.' : 'Leé el concepto. Después viene una pregunta, sin la definición a la vista.' }),
+        avanzar(caso ? 'Ver el caso ›' : 'Ir a la pregunta ›'));
+      return bandeja(null);
+    }
+    const sujeto = q && q.codigo !== 'S/R' ? q : null;
+    if (sujeto) ultimo = sujeto.codigo;
+    const texto = h('section', { cls: 'vt caso-i' }, cab('El caso', sujeto ? sujeto.codigo : ''), h('p', { cls: 'caso-txt', text: caso }));
+    pintar(barra(), tira(), encabezado('El caso'),
+      sujeto ? h('div', { cls: 'con-ficha' }, ficha(sujeto, null, nueva, null), h('div', { cls: 'trabajo' }, texto, avanzar('Ir a la pregunta ›')))
+             : [texto, avanzar('Ir a la pregunta ›')]);
+    bandeja(null);
+  }
   function paso() {
     if (i >= o.lista.length || (o.tol && tol <= 0)) return fin();
     const x = o.lista[i]; window.__actual = x;
@@ -821,15 +855,20 @@ function ronda(o) {
     if (k && !S.vistos[k]) { S.vistos[k] = 1; guardar(); }
     const dice = k && SUJ[k] && SUJ[k][0] && !dichos[k] ? (dichos[k] = 1, SUJ[k][0]) : null;
     const conc = o.conceptos ? o.conceptos[i] : null;
-    const q = quien(k, o.caso, !!(pars || x.vineta || x.segmentos)), nueva = !!q && q.codigo !== ultimo; ultimo = q ? q.codigo : null;
+    const q = quien(k, o.caso, !!(pars || x.vineta || x.segmentos), casoDe(x) + ' ' + (pars || []).join(' ')), nueva = !!q && q.codigo !== ultimo;
     if (conc && !S.con[o.t.id + '/' + conc.id]) { S.con[o.t.id + '/' + conc.id] = 1; guardar(); }
+    if (o.modo === 'instruccion' && fase < 2) return pasoInstruccion(x, conc, q, nueva);
+    ultimo = q ? q.codigo : null;
     const tarjeta = h('div', { cls: 'tarjeta' });
-    ejercicio(x, tarjeta, ok => { if (cuenta) { S.resp++; if (!ok) S.desv++; } if (ok) { bien++; if (conc) S.con[o.t.id + '/' + conc.id] = 2; } else { fallados.push(x.id); if (o.tol) tol--; } guardar(); }, () => { i++; paso(); });
+    ejercicio(x, tarjeta, ok => { if (cuenta) { S.resp++; if (!ok) S.desv++; } if (ok) { bien++; if (conc) S.con[o.t.id + '/' + conc.id] = 2; } else { fallados.push(x.id); if (o.tol) tol--; } guardar(); }, () => { i++; fase = 0; paso(); });
+    if (o.modo === 'instruccion') {                   // la pregunta, sola: sin la definición a la vista (hay que recordarla)
+      pintar(barra(), tira(), encabezado('La pregunta'), tarjeta);
+      return bandeja(tarjeta._consola || null);
+    }
     pintar(barra(), tira(),
-      h('div', { cls: 'r-tit', style: '--u:' + tinta }, h('h2', { text: o.titulo }), h('div', { cls: 'sub' }, h('span', { text: (o.t ? o.t.herramienta : o.caso ? o.caso.titulo : '') + ' · ' + (i + 1) + ' de ' + o.lista.length }), h('i'))),
+      encabezado(''),
       (r => q ? h('div', { cls: 'con-ficha' }, ficha(q, placa, nueva, dice), h('div', { cls: 'trabajo' }, r)) : r)([   // en pantallas anchas, la ficha va al costado
       pars ? h('details', { cls: 'caso', open: '' }, h('summary', { text: x._p ? 'Legajo' : 'Expediente' }), pars.map((p, n) => h('p', {}, h('span', { cls: 'p', text: '[P' + (n + 1) + ']' }), p))) : null,
-      conc ? h('div', { cls: 'carga', style: '--u:var(--u' + o.t.u + ')' }, h('div', { cls: 'franja-u', text: 'Carga · ' + (conc.central ? 'concepto central' : 'concepto secundario') }), h('div', { cls: 'cuerpo' }, h('h3', { text: conc.nombre }), h('p', { text: conc.d }), conc.ej ? h('p', { cls: 'ej', text: 'Ejemplo: ' + conc.ej }) : null)) : null,
       tarjeta]));
     bandeja(tarjeta._consola || null);
   }
@@ -919,7 +958,7 @@ function ejercicio(x, caja, alResponder, alSeguir) {
       caja.appendChild(lista); caja.appendChild(comp);
     }
   }
-  caja.appendChild(pieEj); caja.appendChild(h('div', { cls: 'id', text: x.id }));
+  caja.appendChild(pieEj);
 }
 
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
