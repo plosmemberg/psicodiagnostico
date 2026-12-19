@@ -58,6 +58,12 @@ main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl)
 .franjas i:nth-child(1){background:var(--u1)}.franjas i:nth-child(2){background:var(--u2)}.franjas i:nth-child(3){background:var(--u3)}.franjas i:nth-child(4){background:var(--u4)}
 /* la cabecera: el logo de la terminal y el avance */
 .tope{display:flex;flex-direction:column;gap:7px}
+.qr{background:#eaf7a0;border-radius:8px;padding:10px;width:min(240px,70%);margin:6px auto}
+.qr svg{display:block;width:100%;height:auto}
+.qr svg rect{fill:#eaf7a0}.qr svg path{fill:#0c110a}
+.pegar{width:100%;box-sizing:border-box;background:var(--panel);color:var(--fosforo);border:1.5px solid var(--linea);border-radius:8px;padding:10px;font:14px/1.4 var(--mono);resize:vertical}
+.instr{margin:6px 0 4px;padding-left:22px;line-height:1.7;color:var(--fosforo)}
+.instr li{margin-bottom:6px}
 .tope-fila{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .opc{display:flex;align-items:center;gap:8px;background:none;border:1.5px solid var(--linea);border-radius:8px;color:var(--fosforo);font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:9px 11px;cursor:pointer;flex:none}
 .opc:hover,.opc:focus-visible{border-color:var(--linea-2)}
@@ -327,8 +333,7 @@ main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl)
 .r-tit .sub{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--u,var(--fosforo-2))}
 .r-tit .sub i{flex:1;border-top:1.5px dashed currentColor;opacity:.6;min-width:14px}
 /* la ficha del sujeto: no se ve a nadie, se ve su ficha */
-.ficha{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:10px 12px 12px}
-.ficha-cuerpo{display:grid;grid-template-columns:50% minmax(0,1fr);gap:12px;margin-top:9px}
+.ficha{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
 .retrato{container-type:inline-size;position:relative;aspect-ratio:9/16;border:1.5px dashed var(--linea);border-radius:6px;overflow:hidden;background:#081006}
 .ascii{margin:0;font-family:var(--mono);font-weight:600;font-size:calc(100cqi / (var(--cols, 32) * .605));line-height:1;letter-spacing:0;white-space:pre;color:var(--fosforo);text-shadow:none}
 .ascii.nueva{animation:imprime .9s steps(12,end) both}
@@ -338,23 +343,27 @@ main{max-width:820px;margin:0 auto;padding:calc(var(--bt) + 16px) calc(var(--bl)
 .retrato canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.2px rgba(185,232,138,.45))}
 .retrato.p::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.16) 2px 3px)}
 .sin-imagen{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
-.datos-f{display:flex;flex-direction:column;gap:9px;min-width:0}
-.datos-f small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2);line-height:1.3}
-.cod{display:block;font-family:var(--term);font-weight:400;font-size:46px;line-height:.85;color:var(--lima);text-shadow:0 0 8px rgba(234,247,160,.45);overflow-wrap:anywhere}
-.cod.largo{font-size:28px;line-height:.95}
-.placa span,.datos-f span{display:block;font-size:13px;line-height:1.35}
-.datos-f .cursor{display:inline}
-.decl{margin:10px 0 0;font-size:13.5px;color:var(--fosforo-2)}
+.pat small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fosforo-2);line-height:1.3;margin-bottom:4px}
+.cod{display:block;font-family:var(--term);font-weight:400;font-size:56px;line-height:.85;color:var(--lima);text-shadow:0 0 8px rgba(234,247,160,.45);overflow-wrap:anywhere}
+.cod.largo{font-size:30px;line-height:.95}
+/* en el celu: chica, al lado del caso, y el texto la rodea */
+.rodea{display:flow-root}
+.ficha.al-lado{float:left;width:min(31%,118px);margin:3px 14px 6px 0;padding:0;border:0;background:none;gap:5px}
+.ficha.al-lado .pat small{display:none}
+.ficha.al-lado .cod{font-size:28px;line-height:.9}.ficha.al-lado .cod.largo{font-size:17px}
+details.caso>.ficha.al-lado{margin-top:10px}
+.caso-txt>.ficha.al-lado{margin-left:0}
+.tarjeta .tabla{clear:left}
+/* la norma vigente de la rutina, debajo del título */
+.r-tit .norma{margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px;line-height:1.4;color:var(--fosforo)}
+.r-tit .norma small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--u,var(--fosforo-2));border:1px solid currentColor;border-radius:3px;padding:1px 6px}
 .con-ficha,.trabajo{display:flex;flex-direction:column;gap:14px}
 .caso-i .caso-txt{margin:0;padding:4px 16px 16px;font-size:17px;line-height:1.6;color:var(--fosforo)}
 .nota-paso{margin:2px 2px 0;color:var(--fosforo-2);font-size:14px}
 #avanzar{align-self:flex-start}
 @media (min-width:900px){main:has(.con-ficha){max-width:1040px}
   .con-ficha{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
-  .con-ficha .ficha-cuerpo{display:flex;flex-direction:column-reverse;gap:12px}
-  .con-ficha .vt-cab{flex-wrap:wrap;row-gap:2px}.con-ficha .vt-cab>i{display:none}
-  .con-ficha .cod{font-size:56px!important}.con-ficha .cod.largo{font-size:30px!important}}
-@media (min-width:700px){.ficha-cuerpo{grid-template-columns:240px minmax(0,1fr);gap:20px}.cod{font-size:68px}.cod.largo{font-size:40px}.placa span,.datos-f span{font-size:14.5px}}
+  .con-ficha .vt-cab{flex-wrap:wrap;row-gap:2px}.con-ficha .vt-cab>i{display:none}}
 details.caso{border:1.5px solid var(--linea);border-radius:10px;background:var(--panel);padding:10px 14px}
 details.caso summary{cursor:pointer;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fosforo-2)}
 details.caso p{margin:10px 0 0}
@@ -401,7 +410,6 @@ th{font-weight:600;color:var(--lima)}
 .suj:first-of-type{border-top:0;padding-top:0}
 .suj b{display:block;font-family:var(--term);font-weight:400;font-size:38px;line-height:.85;color:var(--lima)}
 .suj p{margin:4px 0 0;font-size:14px}
-.sellito{display:inline-block;border:1.5px solid var(--fosforo-2);border-radius:3px;padding:0 8px;margin-top:7px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 </style>
 <div class="monitor" aria-hidden="true"><div class="marca-m"><span class="franjas"><i></i><i></i><i></i><i></i></span><span>DH-77</span><span class="largo">· Dirección de Homologación</span></div><span class="led"></span></div>
 <main id="app"><h1>Entrenamiento normativo</h1></main>
@@ -440,16 +448,14 @@ const MOD = {
   2: { num: 'II', nombre: 'Proceso', icono: 'engranaje', rango: 'Técnico de proceso', unidad: 'Unidad 2 · Fundamentos metodológicos y técnicos de la evaluación psicológica' },
   3: { num: 'III', nombre: 'Diseño y control', icono: 'lupa', rango: 'Auditor', unidad: 'Unidad 3 · Cómo diseñar un proceso de evaluación en la práctica profesional' },
   4: { num: 'IV', nombre: 'Emisión', icono: 'hoja', rango: 'Emisor', unidad: 'Unidad 4 · Cómo comunicar los resultados de un proceso evaluativo' } };
-const PLACAS = ['El ojo clínico no existe.', 'Sin hipótesis no hay proceso.', 'Garantía de medios, no de resultados.', 'No se interpreta el puntaje bruto.', 'Una hipótesis y su contraria.', 'Más de un dato.', 'La devolución no es optativa.', 'Elegir los tests no es la primera decisión.'];
-/* frase suelta de cada sujeto; las instituciones mandan a su enviado */
-const SUJ = {
-  marta: ['Traje los anteojos por si había que leer algo.'], bruno: ['¿Acá abajo hay señal?'], elena: ['Todavía pongo dos tazas.'],
-  ivan: ['¿Esa placa siempre estuvo ahí?'], mauro: ['Perdón por la mano.'], lucia: ['La bufanda es de mi casa.'],
-  ramiro: ['Anoté todo, como me dijeron.'], pablo: ['¿Esto lleva mucho? Tengo una reunión.'], carla: ['Llegué veinte minutos antes.'],
-  nicolas: ['El camión quedó en doble fila.'], rocio: ['No sabía si había que traer algo.'], sandra: ['Vine caminando.'],
-  hector: ['Treinta años en la misma planta.'], milagros: ['Mi mamá espera afuera.'], joaquin: ['¿Puedo tocar ese botón?'],
-  andina: ['', true], barrio: ['', true] };
-const PUERTA = { 'Clínico': 'el Taller', 'Jurídico': 'el Tribunal', 'Laboral': 'la Planta', 'Educacional': 'la Academia', 'Social': 'el Programa' };
+/* la norma vigente de cada rutina: una frase del apunte sobre lo que se practica; sale en la calibración, cuando ya se explicaron todos sus conceptos */
+const NORMAS = { proceso: 'Sin hipótesis no hay proceso.', modelos: 'El modelo define qué se evalúa.', ingreso: 'Ámbito más objetivo da el tipo de proceso.',
+  etica: 'Garantía de medios, no de resultados.', fases: 'Lo que no se confirma vuelve a la fase 1.', hipotesis: 'La hipótesis sale de los datos, no de la intuición.',
+  variables: 'Una categoría no es una variable.', baremo: 'No se interpreta el puntaje bruto.', eem: 'El examen registra solo lo que se observa.',
+  plan: 'Elegir los tests no es la primera decisión.', fichas: 'Los instrumentos salen de las hipótesis del caso.', niveles: 'Un dato solo no alcanza.',
+  control: 'Una hipótesis y su contraria.', informe: 'El informe se escribe para quien lo recibe.', cierre: 'La devolución no es optativa.' };
+/* las instituciones mandan a su enviado */
+const INST = { andina: 1, barrio: 1 };
 /* la intro: la terminal se enciende; el mundo se deduce de los datos, no se explica */
 const ARRANQUE = [['Memoria', 'OK'], ['Patentes registradas', '40.112'], ['Piezas reemplazadas hoy', '1.304'], ['Fichas en espera', '17'], ['Personas en espera', '0'], ['Aspirante DH-77', 'en instrucción'], ['MENTOR 4.2', 'listo']];
 /* MENTOR 4.2 cierra todo con la misma frase, pase lo que pase */
@@ -678,6 +684,8 @@ function pie(rehacer) {
     h('nav', { cls: 'menu', 'aria-label': 'Más' },
       h('button', { cls: 'item', type: 'button', id: 'archivo', on: archivo }, icon('ficha'), h('span', {}, h('b', { text: 'Archivo' }), h('small', { text: 'fichas procesadas en esta terminal' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'consola', on: vistaConsola }, icon('dial'), h('span', {}, h('b', { text: 'Consola' }), h('small', { text: 'aparatos instalados y sus teclas' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'item', type: 'button', id: 'pase', on: pase }, icon('carpeta'), h('span', {}, h('b', { text: 'Pasar el avance' }), h('small', { text: 'llevarlo del celu a la compu, o al revés' })), h('span', { cls: 'ir', text: '›' })),
+      instalada() ? null : h('button', { cls: 'item', type: 'button', id: 'instalar', on: instalar }, icon('pantalla'), h('span', {}, h('b', { text: 'Instalar la app' }), h('small', { text: 'para abrirla como app y usarla sin conexión' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'bienvenida', on: () => prologo(0) }, icon('puerta'), h('span', {}, h('b', { text: 'Bienvenida' }), h('small', { text: 'la presentación y MENTOR 4.2' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'sonido', 'aria-pressed': S.mudo ? 'false' : 'true', on: () => { S.mudo = !S.mudo; guardar(); rehacer(); } }, icon('dial'), h('span', {}, h('b', { text: 'Sonido' }), h('small', { text: S.mudo ? 'apagado' : 'encendido: clics y avisos' })), h('span', { cls: 'ir', text: '›' })),
       h('button', { cls: 'item', type: 'button', id: 'abrir', 'aria-pressed': S.abierto ? 'true' : 'false', on: () => { S.abierto = !S.abierto; guardar(); rehacer(); } }, icon('cerebro'), h('span', {}, h('b', { text: 'Revisión' }), h('small', { text: S.abierto ? 'todas las instancias habilitadas' : 'habilitar todas las instancias' })), h('span', { cls: 'ir', text: '›' }))),
@@ -808,51 +816,56 @@ function archivo() {
   const vistos = Object.keys(B.casos).filter(k => S.vistos[k] || S.abierto);
   pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', on: () => mapa(), text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
     h('div', { cls: 'r-tit' }, h('h2', {}, 'Archivo de fichas'), franjas('display:grid;width:110px')),
-    h('section', { cls: 'vt' }, cab('Fichas procesadas', dos(vistos.length), 'ficha'), vistos.length ? vistos.map(k => { const c = B.casos[k], d = SUJ[k] || [''];
-      return h('div', { cls: 'suj' }, retrato(d[1] ? 'enviado' : k),
-        h('div', {}, h('b', { text: c.nombre }), h('div', { cls: 'caps tenue', style: 'margin-top:6px', text: 'Ámbito ' + c.ambito.toLowerCase() + ' · deriva ' + PUERTA[c.ambito] }), h('p', { text: c.bio }), c.ambito === 'Clínico' ? h('span', { cls: 'sellito', text: 'El Taller no encontró nada' }) : null)); })
+    h('section', { cls: 'vt' }, cab('Fichas procesadas', dos(vistos.length), 'ficha'), vistos.length ? vistos.map(k => { const c = B.casos[k];
+      return h('div', { cls: 'suj' }, retrato(INST[k] ? 'enviado' : k),
+        h('div', {}, h('b', { text: c.nombre }), h('div', { cls: 'caps tenue', style: 'margin-top:6px', text: 'Ámbito ' + c.ambito.toLowerCase() }), h('p', { text: c.bio }))); })
       : h('p', { cls: 'idea', text: 'No hay fichas procesadas.' })));
 }
 
 /* ── la ficha: lo único que ve el evaluador ── */
 const PATENTE = /^[A-Z]-\d+$/;
-function quien(k, caso, hayTexto, texto) {
-  if (k) { const inst = !!(SUJ[k] && SUJ[k][1]); return { codigo: B.casos[k].nombre, ret: inst ? 'enviado' : k, inst }; }
+function quien(k, caso, texto) {
+  if (k) { const inst = !!INST[k]; return { codigo: B.casos[k].nombre, ret: inst ? 'enviado' : k, inst }; }
   if (caso && caso.sujeto) return PATENTE.test(caso.sujeto) ? { codigo: caso.sujeto, ret: 'c' + (1 + hash(caso.sujeto) % 4) } : { codigo: caso.sujeto, ret: 'enviado', inst: true };
   const m = texto && (texto.replace(/Lic\.\s*[A-Z]-\d+/g, '').match(/\b[A-Z]-\d{1,2}\b/));   // el sujeto que nombra el texto
   if (m) { const p = m[0], c = Object.keys(B.casos).find(x => B.casos[x].nombre === p); return c ? quien(c) : { codigo: p, ret: 'c' + (1 + hash(p) % 4) }; }
-  return hayTexto ? { codigo: 'S/R', ret: null } : null;
+  return null;                                     // sin sujeto no hay ficha
 }
 const textoDe = s => typeof s === 'string' ? s : (s && (s.t || s.texto)) || '';
 const casoDe = x => x.vineta || (x.segmentos || x.items || []).map(textoDe).filter(Boolean).join(' ');
-function ficha(q, placa, nueva, dice) {
-  const nro = (1000 + hash(q.codigo) % 9000) + '-' + dos(hash(q.codigo + '/') % 100);
-  return h('section', { cls: 'ficha', 'aria-label': 'Ficha de ' + q.codigo },
-    cab(q.inst ? 'Ficha de institución' : 'Ficha de sujeto', 'n.º ' + nro),
-    h('div', { cls: 'ficha-cuerpo' }, retrato(q.ret, nueva),
-      h('div', { cls: 'datos-f' },
-        h('div', {}, h('small', { text: q.inst ? 'Institución' : 'Patente' }), h('b', { cls: 'cod' + (q.codigo.length > 5 ? ' largo' : ''), text: q.codigo })),
-        placa ? h('div', { cls: 'placa' }, h('small', { text: 'Norma vigente' }), h('span', { text: placa })) : null,
-        h('div', {}, h('small', { text: 'Estado' }), h('span', {}, 'En evaluación', h('span', { cls: 'cursor', 'aria-hidden': 'true', text: '_' }))))),
-    dice ? h('p', { cls: 'decl', text: '> Declaración: «' + dice + '»' }) : null);
+function ficha(q, nueva) {
+  return h('div', { cls: 'ficha', role: 'group', 'aria-label': (q.inst ? 'Institución ' : 'Patente ') + q.codigo },
+    h('div', { cls: 'pat' }, h('small', { text: q.inst ? 'Institución' : 'Patente' }), h('b', { cls: 'cod' + (q.codigo.length > 5 ? ' largo' : ''), text: q.codigo })),
+    retrato(q.ret, nueva));
+}
+/* en la compu, la ficha va en una columna al costado; en el celu, chica y al lado del caso, que la rodea */
+const ANCHO = () => matchMedia('(min-width: 900px)').matches;
+function conFicha(f, cosas) {
+  cosas = [].concat(cosas).filter(Boolean);
+  if (!f) return cosas;
+  if (ANCHO()) return h('div', { cls: 'con-ficha' }, f, h('div', { cls: 'trabajo' }, cosas));
+  f.classList.add('al-lado');
+  const primero = cosas[0], destino = primero.matches('details') ? primero
+    : primero.querySelector(':scope > .caso-txt, :scope > .vineta, :scope > .consigna') || primero;
+  if (destino.matches('details')) destino.insertBefore(f, destino.querySelector('summary').nextSibling); else destino.insertBefore(f, destino.firstChild);
+  destino.classList.add('rodea');
+  return cosas;
 }
 
 /* ── ronda ── */
 function ronda(o) {
-  let i = 0, bien = 0, tol = o.tol || 0, ultimo = null; const fallados = [], dichos = {};
-  const placa = PLACAS[hash(o.titulo + (o.t ? o.t.id : o.caso ? o.caso.id : '')) % PLACAS.length];
+  let i = 0, bien = 0, tol = o.tol || 0, ultimo = null; const fallados = [];
+  const norma = o.modo === 'calibracion' && o.t ? NORMAS[o.t.id] : null;
   const cuenta = o.modo !== 'instruccion';
   const tinta = o.t ? 'var(--u' + o.t.u + ')' : o.n ? 'var(--u' + o.n + ')' : 'var(--u5)';
   function barra() {
     return h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', on: o.volver, text: '‹ Salir' }),
       o.tol ? h('span', { cls: 'tol', 'aria-label': 'Desvíos tolerados: ' + tol }, 'tolerancia', Array.from({ length: o.tol }, (_, k) => h('i', { class: k < tol ? '' : 'g' }))) : h('span', { cls: 'caps tenue', text: rango() }));
   }
-  function tira() {
-    return h('div', { cls: 'tira', 'aria-hidden': 'true' }, B.temas.map(t => h('i', { class: (S.rut[t.id] ? 'on' : '') + (o.t === t ? ' aca' : ''), style: '--u:var(--u' + t.u + ')' })));
-  }
   let fase = 0;   // instrucción: 0 el concepto, 1 el caso, 2 la pregunta
   function encabezado(etapa) {
-    return h('div', { cls: 'r-tit', style: '--u:' + tinta }, h('h2', { text: o.titulo }), h('div', { cls: 'sub' }, h('span', { text: (o.t ? o.t.herramienta : o.caso ? o.caso.titulo : '') + ' · ' + (i + 1) + ' de ' + o.lista.length + (etapa ? ' · ' + etapa : '') }), h('i')));
+    return h('div', { cls: 'r-tit', style: '--u:' + tinta }, h('h2', { text: o.titulo }), h('div', { cls: 'sub' }, h('span', { text: (o.t ? o.t.herramienta : o.caso ? o.caso.titulo : '') + ' · ' + (i + 1) + ' de ' + o.lista.length + (etapa ? ' · ' + etapa : '') }), h('i')),
+      norma ? h('p', { cls: 'norma' }, h('small', { text: 'Norma vigente' }), h('span', { text: norma })) : null);
   }
   function avanzar(texto) {
     return h('button', { cls: 'btn', type: 'button', id: 'avanzar', on: () => { fase++; paso(); window.scrollTo(0, 0); document.querySelector('main') && document.querySelector('main').scrollTo && document.querySelector('main').scrollTo(0, 0); } }, texto);
@@ -862,19 +875,18 @@ function ronda(o) {
     if (fase === 1 && !caso) fase = 2;                // las preguntas sin caso van directo
     if (fase === 2) return paso();
     if (fase === 0) {
-      pintar(barra(), tira(), encabezado('El concepto'),
+      pintar(barra(), encabezado('El concepto'),
         h('div', { cls: 'carga', style: '--u:var(--u' + o.t.u + ')' }, h('div', { cls: 'franja-u', text: 'Carga · ' + (conc.central ? 'concepto central' : 'concepto secundario') }),
           h('div', { cls: 'cuerpo' }, h('h3', { text: conc.nombre }), h('p', { text: conc.d }))),
         h('p', { cls: 'nota-paso', text: caso ? 'Leé el concepto. Después viene un caso y una pregunta, sin la definición a la vista.' : 'Leé el concepto. Después viene una pregunta, sin la definición a la vista.' }),
         avanzar(caso ? 'Ver el caso ›' : 'Ir a la pregunta ›'));
       return bandeja(null);
     }
-    const sujeto = q && q.codigo !== 'S/R' ? q : null;
+    const sujeto = q;
     if (sujeto) ultimo = sujeto.codigo;
-    const texto = h('section', { cls: 'vt caso-i' }, cab('El caso', sujeto ? sujeto.codigo : ''), h('p', { cls: 'caso-txt', text: caso }));
-    pintar(barra(), tira(), encabezado('El caso'),
-      sujeto ? h('div', { cls: 'con-ficha' }, ficha(sujeto, null, nueva, null), h('div', { cls: 'trabajo' }, texto, avanzar('Ir a la pregunta ›')))
-             : [texto, avanzar('Ir a la pregunta ›')]);
+    const texto = h('section', { cls: 'vt caso-i' }, cab('El caso'), h('p', { cls: 'caso-txt', text: caso }));
+    pintar(barra(), encabezado('El caso'),
+      conFicha(sujeto ? ficha(sujeto, nueva) : null, [texto, avanzar('Ir a la pregunta ›')]));
     bandeja(null);
   }
   function paso() {
@@ -882,21 +894,20 @@ function ronda(o) {
     const x = o.lista[i]; window.__actual = x;
     const k = x.k || x._k || null, pars = x._p || o.parrafos || null;
     if (k && !S.vistos[k]) { S.vistos[k] = 1; guardar(); }
-    const dice = k && SUJ[k] && SUJ[k][0] && !dichos[k] ? (dichos[k] = 1, SUJ[k][0]) : null;
     const conc = o.conceptos ? o.conceptos[i] : null;
-    const q = quien(k, o.caso, !!(pars || x.vineta || x.segmentos), casoDe(x) + ' ' + (pars || []).join(' ')), nueva = !!q && q.codigo !== ultimo;
+    const q = quien(k, o.caso, casoDe(x) + ' ' + (pars || []).join(' ')), nueva = !!q && q.codigo !== ultimo;
     if (conc && !S.con[o.t.id + '/' + conc.id]) { S.con[o.t.id + '/' + conc.id] = 1; guardar(); }
     if (o.modo === 'instruccion' && fase < 2) return pasoInstruccion(x, conc, q, nueva);
     ultimo = q ? q.codigo : null;
     const tarjeta = h('div', { cls: 'tarjeta' });
     ejercicio(x, tarjeta, ok => { if (cuenta) { S.resp++; if (!ok) S.desv++; } if (ok) { bien++; if (conc) S.con[o.t.id + '/' + conc.id] = 2; } else { fallados.push(x.id); if (o.tol) tol--; } guardar(); }, () => { i++; fase = 0; paso(); });
     if (o.modo === 'instruccion') {                   // la pregunta, sola: sin la definición a la vista (hay que recordarla)
-      pintar(barra(), tira(), encabezado('La pregunta'), tarjeta);
+      pintar(barra(), encabezado('La pregunta'), tarjeta);
       return bandeja(tarjeta._consola || null);
     }
-    pintar(barra(), tira(),
+    pintar(barra(),
       encabezado(''),
-      (r => q ? h('div', { cls: 'con-ficha' }, ficha(q, placa, nueva, dice), h('div', { cls: 'trabajo' }, r)) : r)([   // en pantallas anchas, la ficha va al costado
+      conFicha(q ? ficha(q, nueva) : null, [
       pars ? h('details', { cls: 'caso', open: '' }, h('summary', { text: x._p ? 'Legajo' : 'Expediente' }), pars.map((p, n) => h('p', {}, h('span', { cls: 'p', text: '[P' + (n + 1) + ']' }), p))) : null,
       tarjeta]));
     bandeja(tarjeta._consola || null);
@@ -911,9 +922,8 @@ function ronda(o) {
       else { S.fin[o.caso.id] = 1; titulo = homologado() ? 'Evaluador homologado' : 'Expediente conforme';
         m = homologado() ? nota('Ha completado su formación. A partir de este momento, la terminal DH-77 queda a su cargo y ya no necesita asistencia. MENTOR 4.2 se cerrará.', h('div', { cls: 'resto', text: 'Resto propio no clasificado: ' + restoPropio() + ' %' }), h('p', { cls: 'caps tenue', text: 'Sesión de MENTOR 4.2 finalizada.' })) : nota('Expediente conforme.', h('div', { cls: 'resto', text: 'Resto no clasificado: ' + r + ' %' })); } }
     guardar();
-    pintar(barra(), tira(), h('section', { cls: 'vt', id: 'fin', style: '--u:' + tinta }, cab(o.titulo, null, corto ? 'dial' : 'sello'), h('h2', { text: titulo }), franjas('display:grid;width:110px'),
+    pintar(barra(), h('section', { cls: 'vt', id: 'fin', style: '--u:' + tinta }, cab(o.titulo, null, corto ? 'dial' : 'sello'), h('h2', { text: titulo }), franjas('display:grid;width:110px'),
       h('p', { cls: 'idea', text: corto ? 'Instancia interrumpida en el ejercicio ' + i + ' de ' + o.lista.length + '.' : 'Conformes: ' + bien + ' de ' + o.lista.length + '.' }), m,
-      fallados.length ? h('p', { cls: 'caps tenue', text: 'Ítems para revisión: ' + fallados.join(' · ') }) : null,
       h('button', { cls: 'btn solo', type: 'button', id: 'volver', on: o.volver, text: 'Volver al mapa ›' })));
   }
   paso();
@@ -991,10 +1001,95 @@ function ejercicio(x, caja, alResponder, alSeguir) {
 }
 
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+/* ── pase de avance: el progreso entero en un link corto, para llevarlo a otro dispositivo (no hay servidor) ── */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function listas() {
+  return { T: B.temas, CON: B.temas.flatMap(t => t.conceptos.map(c => t.id + '/' + c.id)), COMP: B.completos.map(c => c.id),
+    CASOS: Object.keys(B.casos).sort(), MEN: ['m1', 'm2', 'm3', 'm4', 'final'] };
+}
+const huella = () => { const l = listas(); return (hash(l.CON.join() + l.COMP.join() + l.CASOS.join()) % 1296).toString(36).padStart(2, '0'); };
+function codificar() {
+  const l = listas(), b = [S.visto ? 1 : 0];
+  l.T.forEach(t => b.push(S.inst[t.id] ? 1 : 0)); l.T.forEach(t => b.push(S.rut[t.id] ? 1 : 0)); [1, 2, 3, 4].forEach(n => b.push(S.mod[n] ? 1 : 0));
+  l.COMP.forEach(c => b.push(S.exp[c] ? 1 : 0)); l.COMP.forEach(c => b.push(S.fin[c] ? 1 : 0));
+  l.CASOS.forEach(k => b.push(S.vistos[k] ? 1 : 0)); l.MEN.forEach(m => b.push(S.mentor[m] ? 1 : 0));
+  l.CON.forEach(k => { const v = S.con[k] || 0; b.push(v >> 1 & 1, v & 1); });
+  let t = ''; for (let i = 0; i < b.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v * 2 + (b[i + j] || 0); t += B64[v]; }
+  return '1' + huella() + '.' + t + '.' + (S.resp || 0).toString(36) + '.' + (S.desv || 0).toString(36);
+}
+function decodificar(cod) {
+  const m = String(cod || '').trim().match(/(?:avance=)?(1[0-9a-z]{2})\.([A-Za-z0-9_-]+)\.([0-9a-z]+)\.([0-9a-z]+)/);
+  if (!m) return { error: 'No es un código de avance.' };
+  if (m[1].slice(1) !== huella()) return { error: 'Ese avance es de otra versión de la app.' };
+  const b = []; [...m[2]].forEach(ch => { const v = B64.indexOf(ch); for (let j = 5; j >= 0; j--) b.push(v >> j & 1); });
+  const l = listas(); let i = 0; const lee = () => b[i++] || 0;
+  const n = { visto: !!lee(), inst: {}, rut: {}, mod: {}, exp: {}, fin: {}, vistos: {}, mentor: {}, con: {}, resp: parseInt(m[3], 36), desv: parseInt(m[4], 36) };
+  l.T.forEach(t => { if (lee()) n.inst[t.id] = 1; }); l.T.forEach(t => { if (lee()) n.rut[t.id] = 1; }); [1, 2, 3, 4].forEach(k => { if (lee()) n.mod[k] = 1; });
+  l.COMP.forEach(c => { if (lee()) n.exp[c] = 2 + hash(c) % 6; }); l.COMP.forEach(c => { if (lee()) n.fin[c] = 1; });
+  l.CASOS.forEach(k => { if (lee()) n.vistos[k] = 1; }); l.MEN.forEach(k => { if (lee()) n.mentor[k] = 1; });
+  l.CON.forEach(k => { const v = lee() * 2 + lee(); if (v) n.con[k] = v; });
+  return n;
+}
+function sumarAvance(n) {                           // se suma: nunca se pierde lo que ya había en este dispositivo
+  S.visto = S.visto || n.visto;
+  ['inst', 'rut', 'mod', 'exp', 'fin', 'vistos', 'mentor'].forEach(c => Object.keys(n[c]).forEach(k => { if (!S[c][k]) S[c][k] = n[c][k]; }));
+  Object.keys(n.con).forEach(k => { S.con[k] = Math.max(S.con[k] || 0, n.con[k]); });
+  S.resp = Math.max(S.resp || 0, n.resp || 0); S.desv = Math.max(S.desv || 0, n.desv || 0); guardar();
+}
+const linkAvance = () => location.origin + location.pathname + '#avance=' + codificar();
+const resumen = x => Object.keys(x.rut).length + ' de ' + B.temas.length + ' rutinas instaladas · ' + Object.keys(x.mod).length + ' de 4 módulos';
+function recibirAvance(cod) {
+  const n = decodificar(cod);
+  const limpiar = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} };
+  if (n.error) { limpiar(); return pintar(barra0(), h('section', { cls: 'vt' }, cab('Pase de avance', null, 'dial'), h('h2', { text: 'No se pudo leer' }), h('p', { cls: 'idea', text: n.error }), h('button', { cls: 'btn solo', type: 'button', id: 'seguir', text: 'Volver ›', on: () => S.visto ? mapa() : prologo(0) }))); }
+  pintar(barra0(), h('section', { cls: 'vt' }, cab('Pase de avance', null, 'dial'), h('h2', { text: 'Llegó un avance' }),
+    h('p', { cls: 'idea', text: 'En el link: ' + resumen(n) + '.' }), h('p', { cls: 'idea', text: 'En este dispositivo: ' + resumen(S) + '.' }),
+    h('p', { cls: 'tenue', text: 'Se suma: no se pierde nada de lo que ya hay acá.' }),
+    h('div', { cls: 'acciones' },
+      h('button', { cls: 'btn', type: 'button', id: 'sumar', on: () => { sumarAvance(n); limpiar(); mapa(); } }, icon('tilde'), h('span', {}, h('b', { text: 'Sumar el avance' })), h('span', { cls: 'ir', text: '›' })),
+      h('button', { cls: 'btn sec', type: 'button', on: () => { limpiar(); S.visto ? mapa() : prologo(0); } }, icon('cruz'), h('span', {}, h('b', { text: 'Ahora no' })), h('span', { cls: 'ir', text: '›' })))));
+}
+const barra0 = () => h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', id: 'volver', on: () => S.visto ? mapa() : prologo(0), text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' }));
+function cargarQR() {
+  return window.qrcode ? Promise.resolve() : new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'qr.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
+}
+function pase() {
+  const link = linkAvance(), caja = h('div', { cls: 'qr', 'aria-label': 'Código QR con el link del avance' });
+  cargarQR().then(() => { const q = qrcode(0, 'L'); q.addData(link); q.make(); caja.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); }).catch(() => caja.remove());
+  const msg = h('p', { cls: 'tenue', 'aria-live': 'polite' });
+  const entrada = h('textarea', { cls: 'pegar', rows: '2', placeholder: 'Pegá acá el link o el código del otro dispositivo', 'aria-label': 'Link o código de avance' });
+  pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', id: 'volver', on: opciones, text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
+    h('div', { cls: 'r-tit' }, h('h2', {}, 'Pasar el avance'), franjas('display:grid;width:110px')),
+    h('section', { cls: 'vt' }, cab('Llevar este avance a otro dispositivo', null, 'dial'),
+      h('p', { cls: 'idea', text: 'Tu avance: ' + resumen(S) + '. Abrí este link en el otro dispositivo y se suma a lo que haya ahí.' }),
+      caja, h('p', { cls: 'tenue', text: 'Desde la compu: escaneá el código con la cámara del celu. Desde el celu: compartí el link (por ejemplo, por WhatsApp a vos misma) y abrilo en la compu.' }),
+      h('div', { cls: 'acciones' },
+        navigator.share ? h('button', { cls: 'btn', type: 'button', id: 'compartir', on: () => navigator.share({ title: 'Mi avance · Entrenamiento normativo', url: link }).catch(() => {}) }, icon('carpeta'), h('span', {}, h('b', { text: 'Compartir el link' })), h('span', { cls: 'ir', text: '›' })) : null,
+        h('button', { cls: 'btn' + (navigator.share ? ' sec' : ''), type: 'button', id: 'copiar', on: () => { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { msg.textContent = 'Link copiado.'; }, () => { entrada.value = link; entrada.select(); msg.textContent = 'Copialo desde el recuadro de abajo.'; }); } }, icon('ficha'), h('span', {}, h('b', { text: 'Copiar el link' })), h('span', { cls: 'ir', text: '›' }))), msg),
+    h('section', { cls: 'vt' }, cab('Traer el avance de otro dispositivo', null, 'carpeta'),
+      h('p', { cls: 'idea', text: 'Si no podés abrir el link, pegalo acá.' }), entrada,
+      h('button', { cls: 'btn sec', type: 'button', id: 'cargar', on: () => recibirAvance(entrada.value) }, icon('tilde'), h('span', {}, h('b', { text: 'Cargar' })), h('span', { cls: 'ir', text: '›' }))));
+}
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; });
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function instalar() {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; opciones(); }); return; }
+  const pasos = instalada() ? ['La app ya está instalada en este dispositivo.']
+    : esIOS() ? ['Abrí esta página en Safari.', 'Tocá Compartir (el cuadrado con la flecha para arriba).', 'Elegí «Agregar a inicio» y después «Agregar».', 'Ojo: en el iPhone la app instalada guarda su avance aparte del de Safari. Si ya avanzaste en Safari, pasalo con «Pasar el avance».']
+    : ['Abrí esta página en Chrome o Edge.', 'En el celu: menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».', 'En la compu: el ícono de instalar en la barra de direcciones (una pantalla con una flecha), o menú ⋮ → «Instalar Entrenamiento normativo».'];
+  pintar(h('div', { cls: 'barra' }, h('button', { cls: 'volver', type: 'button', id: 'volver', on: opciones, text: '‹ Volver' }), h('span', { cls: 'caps tenue', text: 'terminal DH-77' })),
+    h('div', { cls: 'r-tit' }, h('h2', {}, 'Instalar la app'), franjas('display:grid;width:110px')),
+    h('section', { cls: 'vt' }, cab(instalada() ? 'Instalada' : 'Cómo instalarla', null, 'pantalla'), h('ol', { cls: 'instr' }, pasos.map(p => h('li', { text: p })))));
+}
+
 Promise.all([fetch('banco.json').then(r => r.json()), fetch('retratos.json').then(r => r.json()).catch(() => ({}))]).then(([b, r]) => {
   B = b; RET = r; window.__banco = b; window.__estado = () => S; window.__ficha = ficha; window.__familias = FAMILIAS; window.__consola = consola;
   b.temas.forEach(t => (t.minis || []).forEach(m => m.consignas.forEach(c => { c._p = m.parrafos; c._k = m.k; })));
-  if (S.visto) mapa(); else prologo(0); })
+  const ha = decodeURIComponent(location.hash || '');
+  if (/#avance=/.test(ha)) recibirAvance(ha); else if (S.visto) mapa(); else prologo(0);
+  addEventListener('hashchange', () => { const x = decodeURIComponent(location.hash || ''); if (/#avance=/.test(x)) recibirAvance(x); }); })
   .catch(() => { app.innerHTML = ''; app.appendChild(h('p', { text: 'No se pudo cargar el banco de ejercicios. Vuelva a abrir la página.' })); });
 })();
 </script>
